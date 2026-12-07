@@ -60,6 +60,7 @@ PY
 done
 
 # 3. claude.ai / Cowork compatibility ------------------------------------------
+fail_before_compat=$fail
 for forbidden in bin hooks agents output-styles commands; do
   hits=$(find "$PLUGIN" -type d -name "$forbidden" -not -path '*/node_modules/*')
   [ -z "$hits" ] || err "plugin contains a '$forbidden/' directory: $hits"
@@ -72,7 +73,7 @@ if grep -rqE '"(hooks|agents|commands|mcpServers|lspServers|outputStyles|userCon
   err "plugin.json declares components not supported on claude.ai"
 fi
 grep -rq 'user_config' "$PLUGIN" && err "plugin references \${user_config.*}"
-[ $fail -eq 0 ] && ok "claude.ai compatibility (skills only)"
+[ $fail -eq "$fail_before_compat" ] && ok "claude.ai compatibility (skills only)"
 
 # 4. Claude directory pre-submission rules -------------------------------------------
 # https://claude.com/docs/plugins/pre-submission-checklist (the portal's Validate runs more checks)
@@ -100,7 +101,7 @@ root = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=
                                    capture_output=True, text=True, check=True).stdout.strip())
 files = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", str(plugin)],
                        cwd=root, capture_output=True, check=True).stdout.decode().split("\0")
-paths = [pathlib.Path(f) for f in files if f]
+paths = [pathlib.Path(f) for f in files if f and (root / f).exists()]  # skip uncommitted deletions
 if len(paths) > 512:
     problems.append(f"plugin has {len(paths)} files (at most 512)")
 for rel in paths:

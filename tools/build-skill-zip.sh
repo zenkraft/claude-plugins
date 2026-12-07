@@ -14,7 +14,9 @@ OUT="$ROOT/dist/$SKILL.zip"
 mkdir -p "$ROOT/dist"
 rm -f "$OUT"
 # Only files git would publish (tracked or new, never ignored caches or local junk).
-(cd "$SRC" && git ls-files --cached --others --exclude-standard -- "$SKILL" | zip -q -X "$OUT" -@)
+# Skip files deleted from the working tree but not yet committed.
+(cd "$SRC" && git ls-files --cached --others --exclude-standard -- "$SKILL" \
+  | while IFS= read -r f; do [ -e "$f" ] && printf '%s\n' "$f"; done | zip -q -X "$OUT" -@)
 
 unzip -Z1 "$OUT" | grep -x "$SKILL/SKILL.md" >/dev/null || { echo "SKILL.md not at $SKILL/SKILL.md in zip" >&2; exit 1; }
 echo "built $OUT ($(du -h "$OUT" | cut -f1), $(unzip -Z1 "$OUT" | grep -vc '/$') files)"

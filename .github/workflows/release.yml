@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   release:
+    # Only main is released, also when the workflow is started by hand from another branch.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -43,6 +45,21 @@ jobs:
           else
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
+
+      # Direct pushes to main skip the PR checks, so validate before anything is published.
+      - uses: actions/setup-node@v7
+        if: steps.version.outputs.new == 'true'
+        with:
+          node-version: 22
+
+      - name: Validate plugin
+        if: steps.version.outputs.new == 'true'
+        env:
+          FORBIDDEN_PATTERNS: ${{ secrets.FORBIDDEN_PATTERNS }}
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          if [ -n "$FORBIDDEN_PATTERNS" ]; then printf '%s\n' "$FORBIDDEN_PATTERNS" > tools/forbidden-patterns.local; fi
+          tools/validate.sh
 
       - name: Build skill zip
         if: steps.version.outputs.new == 'true'
