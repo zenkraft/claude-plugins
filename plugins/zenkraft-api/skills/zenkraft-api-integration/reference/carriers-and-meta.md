@@ -71,9 +71,9 @@ shipping account already fixes the carrier: `GET /shippingaccount` shows it.
 | `slug` | The JSON key to send |
 | `node` | Where the key goes (table below) |
 | `type` | `text`, `integer`, `decimal`, `boolean`, `date`, `collection` (pick a `collection[].slug`), `array` |
-| `required` | Required. If the field also has `dependency`, required only when the dependency matches |
-| `minlength`, `maxlength`, `minimum` | Limits, checked by Zenkraft before calling the carrier |
-| `dependency` | Conditions: `{node, related_slug, conditions_type: equals / not_equals / anyOf, conditions_value(s)}` |
+| `required` | Required. If the field also has `dependency`, see Dependencies below |
+| `minlength`, `maxlength`, `minimum` | Limits. Respect them even where Zenkraft doesn't check them: the carrier will |
+| `dependency` | A **list** of conditions that can make the field required (below) |
 
 Where each `node` goes in the `/rate` or `/ship` body:
 
@@ -85,6 +85,45 @@ Where each `node` goes in the `/rate` or `/ship` body:
 | `sender` / `recipient` | `shipment.sender.<slug>` / `shipment.recipient.<slug>` (also every `address_fields` entry) |
 | `document` | `shipment.documents[i].<slug>` |
 | `notification` | inside a `shipment.notifications[]` entry |
+
+### Dependencies
+
+`dependency` is always a list of flat condition objects. Two real examples from `ups_rest` custom fields:
+
+```json
+{"slug": "sub_classification", "dependency": [
+  {"node": "shipment", "related_slug": "service", "conditions_type": "anyOf", "conditions_values": ["ups_surepost_lt_1lb", "ups_surepost"]}]}
+{"slug": "handling_quantity", "dependency": [
+  {"node": "shipment", "related_slug": "service", "conditions_type": "equals", "conditions_value": "ups_ground_freight_pricing"}]}
+```
+
+| Key | Meaning |
+|---|---|
+| `node` | Which object the related field is looked up in (and where this field must then be): `shipment`, `package`, `customs_item`, `sender`, `recipient` |
+| `related_slug` | The other field whose value is tested (absent for `is_international`) |
+| `conditions_type` | `equals` (`conditions_value`), `not_equals` (`conditions_value`), `anyOf` (value is one of `conditions_values`), `is_international` (`conditions_value` compared with whether sender and recipient countries differ) |
+| `required` | Optional; `true` makes the field required whenever this condition matches |
+
+How Zenkraft applies them on `/ship` (not on `/rate`):
+
+- Each entry is checked on its own: **any** matching entry makes the field required (OR, not AND).
+- An entry only matches when the related field is **present** in that object. If it's absent, nothing is
+  required, even for `not_equals`.
+- Values are compared exactly, including type (`"1"` is not `1`, `"Third_Party"` is not `"third_party"`).
+  Use `anyOf` values as a list (`conditions_values`); match the slugs exactly.
+- `is_international` entries in current meta carry an empty `conditions_value` and don't trigger; treat them as a
+  hint that the field matters for international shipments.
+- For `package` and `customs_item` nodes, each package or item is checked separately.
+- Zenkraft enforces dependencies for `custom_fields`, `billing_fields` and `customs`. A missing field fails with
+  `schema_field_required` (or `api_exception` "Field X is required for international shipping." for
+  `is_international`).
+- Zenkraft doesn't enforce every listed dependency (e.g. on special-service fields, or on fields marked
+  `required: false` without `required: true` in the matching entry). The carrier may still need the field, so fill
+  it when its condition matches.
+
+`templates/python/meta_check.py` evaluates a payload against a meta response with these rules and reports
+missing fields and invalid values offline. Passing it means "consistent with this meta"; it can't tell you about
+account permissions, service availability on a lane, or carrier business rules.
 
 ### Example: UPS REST (`ups_rest`), abridged
 
@@ -153,3 +192,27 @@ list. A hardcoded list breaks when Zenkraft or the carrier adds a field.
 
 If you can't fetch meta (no network or no key), tell the user which meta sections to check and write code that
 reads them. Do not invent service slugs or field names.
+
+## Identifiers: don't mix them up
+
+| Term | Example | Where it comes from |
+|---|---|---|
+| Carrier display name | "UPS REST" | meta `display_name`; for people only |
+| Zenkraft carrier slug | `ups_rest` | meta `name`; also the shipping account's `carrier` |
+| Zenkraft service slug | `ups_ground` | meta `service_types[].slug`; the value for `service` |
+| Native carrier code | `03` | meta `service_types[].code`; never send it as `service` |
+
+- One brand can have several integrations (e.g. a legacy and a REST one). Use the carrier slug of the
+  **shipping account** you ship with (`GET /shippingaccount`), not a guess from the brand name.
+- If meta has `deprecated_by`, a newer integration exists. Tell the user; switching needs a new shipping account
+  and new meta, so never migrate silently.
+
+## Caching meta
+
+- Cache per region host and carrier slug, with a TTL (e.g. a few hours to a day). Meta is the same for all
+  accounts on a carrier, except where a shipping account's settings limit services.
+- Refresh after a `schema_validation_error` or `schema_field_required` that mentions a carrier field, and on a
+  schedule; keep the time you fetched it next to the data.
+- Meta contains no credentials, but don't cache shipping-account `auth` alongside it.
+- Snapshots in `fixtures/meta/` are for offline work and tests only: each says when it was generated. Never treat
+  them as current; fetch live meta before generating production payloads.

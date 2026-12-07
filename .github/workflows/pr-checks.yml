@@ -4,6 +4,7 @@ name: PR checks
 #   - tools/validate.sh: strict plugin validation, skill checks, claude.ai compatibility,
 #     Claude directory pre-submission rules, forbidden strings and secrets
 #   - tools/check-release.sh: version bump, matching versions, dated CHANGELOG entry, free tag
+#   - offline test suites for the Python and TypeScript client templates (tests/)
 # Label a PR `skip-release` to merge plugin changes without a version bump (they ship with the
 # next release).
 on:
@@ -46,6 +47,34 @@ jobs:
 
       - name: Build skill zip
         run: tools/build-skill-zip.sh
+
+  template-tests-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: pip install -r tests/python/requirements-dev.txt
+      - name: Offline tests (mocked HTTP, no network)
+        run: python -m pytest -q tests/python
+
+  template-tests-typescript:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tests/typescript
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22 # tests run .ts directly via type stripping (22.18+)
+      - run: npm ci
+      - name: Strict type check (templates and tests)
+        run: npm run typecheck
+      - name: Offline tests (mocked fetch, no network)
+        run: npm test
 
   release-rules:
     runs-on: ubuntu-latest

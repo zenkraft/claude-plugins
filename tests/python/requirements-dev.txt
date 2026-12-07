@@ -1,0 +1,3 @@
+# Offline tests for the Python client template (no network access needed).
+httpx>=0.27
+pytest>=8

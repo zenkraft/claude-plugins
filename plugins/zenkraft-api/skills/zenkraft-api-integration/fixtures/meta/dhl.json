@@ -1,0 +1,152 @@
+{
+ "_snapshot": {
+   "carrier": "dhl",
+   "source": "GET /meta/carrier/dhl shape, generated from Zenkraft carrier definitions",
+   "generated": "2026-12-07",
+   "abridged": "customs: 12 of 37 entries; billing_fields: 7 of 21 entries; special_services: 12 of 22 entries; omitted keys: private, track_response_cache_minutes, auth, available_languages, inbound_custom_fields, extras, supported_currencies, per-field 'tags'/'ui', and the account-dependent computed keys master_account_countries, has_master_account, has_onetouch, shipping_methods",
+   "note": "snapshot, not guaranteed current; fetch live meta before relying on it"
+ },
+ "meta": {
+  "address_fields": [
+   {"name": "Residential", "required": false, "slug": "residential", "type": "boolean"},
+   {"name": "Tax ID", "required": false, "slug": "tax_id", "type": "text", "maxlength": 32, "minlength": 1},
+   {"name": "IOSS Number", "required": false, "slug": "ioss_number", "type": "text", "maxlength": 32, "minlength": 1},
+   {"name": "EORI Number", "required": false, "slug": "eori_number", "type": "text", "maxlength": 32, "minlength": 1},
+   {"name": "Personal ID Number", "required": false, "slug": "personal_id_number", "type": "text", "maxlength": 32, "minlength": 1},
+   {"name": "Trader Type", "required": false, "slug": "trader_type", "type": "collection", "collection": [{"code": "BU", "name": "Business", "slug": "business"}, {"code": "DC", "name": "Direct Consumer", "slug": "direct_consumer"}, {"code": "GV", "name": "Government", "slug": "government"}, {"code": "OT", "name": "Other", "slug": "other"}, {"code": "PR", "name": "Private", "slug": "private"}, {"code": "RE", "name": "Reseller", "slug": "reseller"}]}
+  ],
+  "billing_fields": [
+   {"name": "Shipping Payment Type", "node": "shipment", "required": false, "slug": "shipping_payment_type", "type": "collection", "maxlength": 50, "collection": [{"code": "S", "name": "Shipper", "slug": "shipper"}, {"code": "R", "name": "Recipient", "slug": "recipient"}, {"code": "T", "name": "Third Party / Other", "slug": "third_party"}], "minlength": 1},
+   {"name": "Billing Account Number", "node": "shipment", "required": false, "slug": "billing_account_number", "type": "text", "maxlength": 16, "dependency": [{"conditions_type": "not_equals", "conditions_value": "shipper", "node": "shipment", "related_slug": "shipping_payment_type"}], "minlength": 1},
+   {"name": "Duty Payment Type", "node": "shipment", "required": false, "slug": "duty_payment_type", "type": "collection", "maxlength": 50, "collection": [{"code": "S", "name": "Shipper", "slug": "shipper"}, {"code": "R", "name": "Recipient", "slug": "recipient"}, {"code": "T", "name": "Third Party / Other", "slug": "third_party"}], "dependency": [{"conditions_type": "is_international", "conditions_value": "", "node": "shipment"}], "minlength": 1},
+   {"name": "Duty Account Number", "node": "shipment", "required": false, "slug": "duty_account_number", "type": "text", "maxlength": 12, "dependency": [{"conditions_type": "equals", "conditions_value": "third_party", "node": "shipment", "related_slug": "duty_payment_type"}], "minlength": 1},
+   {"name": "BillToCity", "node": "shipment", "required": false, "slug": "bill_to_city", "type": "text", "maxlength": 64, "dependency": [{"conditions_type": "equals", "conditions_value": "third_party", "node": "shipment", "related_slug": "shipping_payment_type"}, {"conditions_type": "equals", "conditions_value": "third_party", "node": "shipment", "related_slug": "duty_payment_type"}], "minlength": 1},
+   {"name": "BillToAddressLine1", "node": "shipment", "required": false, "slug": "bill_to_street1", "type": "text", "maxlength": 64, "dependency": [{"conditions_type": "equals", "conditions_value": "third_party", "node": "shipment", "related_slug": "shipping_payment_type"}, {"conditions_type": "equals", "conditions_value": "third_party", "node": "shipment", "related_slug": "duty_payment_type"}], "minlength": 1},
+   {"name": "BillToAddressLine2", "node": "shipment", "required": false, "slug": "bill_to_street2", "type": "text", "maxlength": 64, "dependency": [{"conditions_type": "equals", "conditions_value": "third_party", "node": "shipment", "related_slug": "shipping_payment_type"}, {"conditions_type": "equals", "conditions_value": "third_party", "node": "shipment", "related_slug": "duty_payment_type"}], "minlength": 1}
+  ],
+  "carrier_type": "parcel",
+  "custom_fields": [
+   {"name": "Description", "node": "shipment", "required": false, "slug": "description", "type": "text", "maxlength": 90, "minlength": 1},
+   {"name": "International Transaction Number", "node": "shipment", "required": false, "slug": "international_transaction_number", "type": "text", "maxlength": 15, "minlength": 15}
+  ],
+  "customs": [
+   {"name": "Quantity", "node": "customs_item", "required": false, "slug": "quantity", "type": "integer", "dependency": [{"conditions_type": "anyOf", "conditions_values": ["b2c3", "jetline", "express_easy_8", "express_900_e", "freight_worldwide", "economy_select_h", "jumbo_box", "express_1030_m", "express_worldwide_p", "medical_express_q", "europack_v", "express_1200_y"], "node": "shipment", "related_slug": "service"}], "minimum": 1},
+   {"name": "Quantity Unit", "node": "customs_item", "required": false, "slug": "quantity_unit", "type": "collection", "collection": [{"code": "2NO", "name": "Each", "slug": "2no"}, {"code": "BOX", "name": "Boxes", "slug": "box"}, {"code": "2GM", "name": "Centigram", "slug": "2gm"}, {"code": "2M", "name": "Centimeters", "slug": "2m"}, {"code": "2M3", "name": "Cubic Centimeters", "slug": "2m3"}, {"code": "3M3", "name": "Cubic Feet", "slug": "3m3"}, {"code": "M3", "name": "Cubic Meters", "slug": "m3"}, {"code": "DPR", "name": "Dozen Pairs", "slug": "dpr"}, {"code": "DOZ", "name": "Dozen", "slug": "doz"}, {"code": "PCS", "name": "Pieces", "slug": "pcs"}, {"code": "GM", "name": "Grams", "slug": "gm"}, {"code": "GRS", "name": "Gross", "slug": "grs"}, {"code": "KG", "name": "Kilograms", "slug": "kg"}, {"code": "L", "name": "Liters", "slug": "l"}, {"code": "M", "name": "Meters", "slug": "m"}, {"code": "3GM", "name": "Milligrams", "slug": "3gm"}, {"code": "3L", "name": "Milliliters", "slug": "3l"}, {"code": "X", "name": "No Unit Required", "slug": "x"}, {"code": "NO", "name": "Number", "slug": "no"}, {"code": "2KG", "name": "Ounces", "slug": "2kg"}, {"code": "PRS", "name": "Pairs", "slug": "prs"}, {"code": "2L", "name": "Gallons", "slug": "2l"}, {"code": "3KG", "name": "Pounds", "slug": "3kg"}, {"code": "CM2", "name": "Square Centimeters", "slug": "cm2"}, {"code": "2M2", "name": "Square Feet", "slug": "2m2"}, {"code": "3M2", "name": "Square Inches", "slug": "3m2"}, {"code": "M2", "name": "Square Meters", "slug": "m2"}, {"code": "4M2", "name": "Square Yards", "slug": "4m2"}, {"code": "3M", "name": "Yards", "slug": "3m"}, {"code": "CM", "name": "CM", "slug": "cm"}, {"code": "CONE", "name": "CONE", "slug": "cone"}, {"code": "CT", "name": "CT", "slug": "ct"}, {"code": "EA", "name": "EA", "slug": "ea"}, {"code": "LBS", "name": "LBS", "slug": "lbs"}, {"code": "RILL", "name": "RILL", "slug": "rill"}, {"code": "ROLL", "name": "ROLL", "slug": "roll"}, {"code": "SET", "name": "SET", "slug": "set"}, {"code": "TU", "name": "TU", "slug": "tu"}, {"code": "YDS", "name": "YDS", "slug": "yds"}]},
+   {"name": "Description", "node": "customs_item", "required": true, "slug": "description", "type": "text", "maxlength": 75, "dependency": [{"conditions_type": "anyOf", "conditions_values": ["b2c3", "jetline", "express_easy_8", "express_900_e", "freight_worldwide", "economy_select_h", "jumbo_box", "express_1030_m", "express_worldwide_p", "medical_express_q", "europack_v", "express_1200_y"], "node": "shipment", "related_slug": "service"}], "minlength": 1},
+   {"name": "Value", "node": "customs_item", "required": false, "slug": "value", "type": "decimal", "dependency": [{"conditions_type": "anyOf", "conditions_values": ["b2c3", "jetline", "express_easy_8", "express_900_e", "freight_worldwide", "economy_select_h", "jumbo_box", "express_1030_m", "express_worldwide_p", "medical_express_q", "europack_v", "express_1200_y"], "node": "shipment", "related_slug": "service"}]},
+   {"name": "Commodity Code", "node": "customs_item", "required": false, "slug": "commodity_code", "alias": "harmonized_code", "type": "text", "maxlength": 20, "minlength": 1},
+   {"name": "Weight", "node": "customs_item", "required": true, "slug": "weight", "type": "decimal", "dependency": [{"conditions_type": "anyOf", "conditions_values": ["b2c3", "jetline", "express_easy_8", "express_900_e", "freight_worldwide", "economy_select_h", "jumbo_box", "express_1030_m", "express_worldwide_p", "medical_express_q", "europack_v", "express_1200_y"], "node": "shipment", "related_slug": "service"}]},
+   {"name": "Gross Weight", "node": "customs_item", "required": false, "slug": "gross_weight", "type": "decimal"},
+   {"name": "License Number", "node": "customs_item", "required": false, "slug": "license_number", "type": "text", "maxlength": 16, "minlength": 1},
+   {"name": "License Expiry Date", "node": "customs_item", "required": false, "slug": "license_expiry_date", "type": "date", "dependency": [{"conditions_type": "not_equals", "conditions_value": "", "node": "customs_item", "related_slug": "license_number", "required": true}]},
+   {"name": "Manufacture Country Code", "node": "customs_item", "required": true, "slug": "manufacture_country_code", "type": "text", "maxlength": 2, "minlength": 2},
+   {"name": "Standard Manufacturer Product ID", "node": "customs_item", "required": false, "slug": "regulatory_standard_manufacturer_product_id", "type": "text", "maxlength": 100},
+   {"name": "Non-Standard Manufacturer Product ID", "node": "customs_item", "required": false, "slug": "regulatory_non_standard_manufacturer_product_id", "type": "text", "maxlength": 100}
+  ],
+  "customs_items_required": false,
+  "description": "",
+  "display_name": "DHL Express",
+  "document_fields": [
+   {"name": "Document Type", "node": "document", "required": true, "slug": "type", "type": "collection", "collection": [{"code": "INV", "name": "Invoice", "slug": "invoice"}, {"code": "HWB", "name": "Air waybill", "slug": "air_waybill"}, {"code": "PNV", "name": "Proforma", "slug": "proforma"}, {"code": "COO", "name": "Certificate Of Origin", "slug": "certificate_of_origin"}, {"code": "NAF", "name": "Nafta Certificate of Origin", "slug": "nafta_certificate_of_origin"}, {"code": "CIN", "name": "Commercial Invoice", "slug": "commercial_invoice"}, {"code": "DCL", "name": "Customs Declaration", "slug": "customs_declaration"}]}
+  ],
+  "has_test_server": true,
+  "label_types": [
+   {"sizes": [], "type": "EPL2"},
+   {"sizes": ["8X4_thermal", "6X4_thermal"], "type": "ZPL2"},
+   {"sizes": ["8X4_A4_PDF", "8X4_A4_TC_PDF", "8X4_CI_PDF", "6X4_A4_PDF", "6X4_PDF", "8X4_PDF"], "type": "PDF"},
+   {"sizes": [], "type": "PNG"}
+  ],
+  "multi_carrier_direct": false,
+  "multi_package": true,
+  "name": "dhl",
+  "notifications": [
+   {"name": "Email Address", "slug": "email"},
+   {"name": "Message", "slug": "message"}
+  ],
+  "package_references_available": true,
+  "package_special_services": [
+   {"code": "HE", "name": "Dangerous Goods", "slug": "dangerous_goods", "fields": [{"name": "Dangerous Goods", "node": "package", "required": false, "slug": "dangerous_goods", "type": "boolean"}, {"name": "Content ID", "node": "package", "required": true, "slug": "dg_content_id", "type": "collection", "collection": [{"code": "901", "name": "Dry Ice UN1845 (411)", "slug": "901"}, {"code": "A01", "name": "Limited quantities to the limits of ADR (614)", "slug": "A01"}, {"code": "E01", "name": "Excepted quantities in accordance with IATA (203)", "slug": "E01"}, {"code": "650", "name": "Biological substances UN3373 (617)", "slug": "650"}, {"code": "A02", "name": "ADR Load Exemptions", "slug": "A02"}, {"code": "651", "name": "Genetically modified organisms/microorganisms", "slug": "651"}, {"code": "HU1", "name": "UN3164 PI208a Articles Pressurized Hydraulic", "slug": "HU1"}, {"code": "HU4", "name": "Exempt Animal Specimen", "slug": "HU4"}, {"code": "HU3", "name": "Exempt Human Specimen", "slug": "HU3"}, {"code": "HT1", "name": "UN2807 Magnetized Material", "slug": "HT1"}, {"code": "HU5", "name": "Not Restricted, Special Provision", "slug": "HU5"}, {"code": "910", "name": "Dangerous Goods as per associated DGD - PAX", "slug": "910"}, {"code": "911", "name": "Dangerous Goods as per associated DGD - CAO", "slug": "911"}, {"code": "700", "name": "Consumer ID8000 HK Consumer Goods ID8000", "slug": "700"}, {"code": "970", "name": "Metal PI970 Section II (LiBa in equipment)", "slug": "970"}, {"code": "969", "name": "Metal PI969 Section II (LiBa with equipment)", "slug": "969"}, {"code": "966", "name": "Ion PI966 Section II (LiBa with equipment)", "slug": "966"}, {"code": "967", "name": "Ion PI967 Section II (LiBa in equipment)", "slug": "967"}, {"code": "HU2", "name": "UN3164 PI208a Articles Pressurized Pneumatic", "slug": "HU2"}, {"code": "HU6", "name": "Not Restricted, Special Provision", "slug": "HU6"}]}, {"name": "Label Description", "node": "package", "required": false, "slug": "dg_label_desc", "type": "text", "maxlength": 120}, {"name": "Net Weight", "node": "package", "required": false, "slug": "dg_net_weight", "type": "decimal"}, {"name": "UN Code", "node": "package", "required": false, "slug": "dg_un_code", "type": "text", "maxlength": 120}]}
+  ],
+  "packaging_level": "",
+  "packaging_types": [
+   {"code": "BD", "name": "Jumbo Document", "slug": "jumbo_document", "required_dimensions": true, "required_weight": true},
+   {"code": "CP", "name": "Customer-provided DC - Document", "slug": "customer-provided_dc_document", "required_dimensions": true, "required_weight": true},
+   {"code": "DF", "name": "DHL Flyer", "slug": "dhl_flyer", "required_dimensions": true, "required_weight": true},
+   {"code": "DM", "name": "Domestic", "slug": "domestic", "required_dimensions": true, "required_weight": true},
+   {"code": "ED", "name": "Express Document", "slug": "express_document", "required_dimensions": true, "required_weight": true},
+   {"code": "EE", "name": "DHL Express Envelope FR - Freight", "slug": "dhl_express_envelope_fr_freight", "required_dimensions": true, "required_weight": true},
+   {"code": "JB", "name": "Jumbo box", "slug": "jumbo_box", "required_dimensions": true, "required_weight": true},
+   {"code": "JD", "name": "Jumbo Junior Document", "slug": "jumbo_junior_document", "required_dimensions": true, "required_weight": true},
+   {"code": "JJ", "name": "Junior jumbo Box", "slug": "junior_jumbo_box", "required_dimensions": true, "required_weight": true},
+   {"code": "JP", "name": "Jumbo Junior Parcel", "slug": "jumbo_junior_parcel", "required_dimensions": true, "required_weight": true},
+   {"code": "OD", "name": "Other DHL Packaging Pa - Parcel", "slug": "other_dhl_packaging_pa_parcel", "required_dimensions": true, "required_weight": true},
+   {"code": "YP", "name": "Your packaging", "slug": "your_packaging", "required_dimensions": false, "required_weight": true},
+   {"code": "BP", "name": "Jumbo Parcel", "slug": "jumbo_parcel", "required_dimensions": true, "required_weight": true}
+  ],
+  "pickup_custom_fields": [],
+  "pickup_service_types": [],
+  "public_tracking_url": "https://www.dhl.com/us-en/home/tracking.html?tracking-id={}&submit=1",
+  "rate": {"fields": [{"name": "Service Name", "slug": "service_name", "type": "string"}, {"name": "Service Type", "slug": "service_type", "type": "string"}, {"name": "Rate", "slug": "total_cost", "type": "currency", "currency_field": "currency"}, {"name": "Delivery Day", "slug": "delivery_day", "type": "string"}, {"name": "Transit Days", "slug": "transit_days", "type": "string"}, {"name": "Estimated Date", "slug": "estimated_date", "type": "string"}], "service_type_field": "service_type"},
+  "references": [
+   {"code": "REF", "name": "Customer Reference", "slug": "ref"},
+   {"code": "REF", "name": "Reference", "slug": "reference"},
+   {"code": "mother_tracking_number", "name": "Mother Tracking Number", "slug": "mother_tracking_number"},
+   {"code": "mother_piece_tracking_number", "name": "Mother Piece Tracking Number", "slug": "mother_piece_tracking_number"}
+  ],
+  "service_type_availability": false,
+  "service_type_in_rate": false,
+  "service_types": [
+   {"description": "DHL Domestic Express 12:00: National Express shipping of goods and documents. Domestic door-to-door delivery before 12:00 noon on the next possible business day (only available to specific areas)", "code": "1", "name": "DOMESTIC EXPRESS 12:00", "slug": "domestic_express_1200"},
+   {"description": "Parcel shipment to your business customers across Europe", "code": "2", "name": "B2C 2", "slug": "b2c2"},
+   {"description": "Parcel shipment to your consumers across Benelux and Germany", "code": "3", "name": "B2C 3", "slug": "b2c3"},
+   {"description": "Next available flight out and delivery door-to-door to any global destination within the shortest possible time", "code": "4", "name": "JETLINE", "slug": "jetline"},
+   {"description": "Next available van or truck delivery door-to-door to any regional destination within the shortest possible time", "code": "5", "name": "SPRINTLINE", "slug": "sprintline"},
+   {"description": "Delivery by the end of the next possible working day for shipments handed over at a DHL Service Point", "code": "7", "name": "EXPRESS EASY 7", "slug": "express_easy_7"},
+   {"description": "Delivery by the end of the next possible working day for shipments handed over at a DHL Service Point", "code": "8", "name": "EXPRESS EASY 8", "slug": "express_easy_8"},
+   {"description": "Europack Shipments", "code": "9", "name": "EUROPACK 9", "slug": "europack_9"},
+   {"description": "DHL Express Breakbulk offers door-to-door consignments that are consolidated in their country of origin and transported from one customs zone to another as a single entity. DHL then deconsolidates the consignments in the destination country for delivery to various addresses within the same country or within the same customs union.", "code": "A", "name": "BREAKBULK ECONOMY", "slug": "breakbulk_economy"},
+   {"description": "DHL Express Breakbulk offers door-to-door consignments that are consolidated in their country of origin and transported from one customs zone to another as a single entity. DHL then deconsolidates the consignments in the destination country for delivery to various addresses within the same country or within the same customs union.", "code": "B", "name": "BREAKBULK EXPRESS", "slug": "breakbulk_express"},
+   {"description": "DHL MEDICAL EXPRESS manages the transportation of time and temperature sensitive shipments for the Life Science industry. The solution comprises the outbound shipping of investigational medicines and clinical supplies to clinics and hospitals, through to the inbound return shipping of patient specimens to laboratories and research organizations.", "code": "C", "name": "MEDICAL EXPRESS C", "slug": "medical_express_c"},
+   {"description": "DHL Express Worldwide (doc): International express shipping of non-dutiable shipments outside the EU with delivery before 18:00 on the next possible business day", "code": "D", "name": "EXPRESS WORLDWIDE D", "slug": "express_worldwide_d"},
+   {"description": "DHL Express 09:00 (nondoc): International express shipping of dutiable shipments with delivery before 9 am in USA, Canada and Mexico (only available to specific areas)", "code": "E", "name": "EXPRESS 9:00 E", "slug": "express_900_e"},
+   {"description": "DHL Freight Shipments", "code": "F", "name": "FREIGHT WORLDWIDE", "slug": "freight_worldwide"},
+   {"description": "Door-to-door delivery of single or multi-piece shipments and pallets within a certain number of days", "code": "G", "name": "DOMESTIC ECONOMY SELECT", "slug": "domestic_economy_select"},
+   {"description": "Door-to-door delivery of single or multi-piece shipments and pallets within a certain number of days", "code": "H", "name": "ECONOMY SELECT H", "slug": "economy_select_h"},
+   {"description": "DHL Domestic Express 09:00: National Express shipping of goods and documents. Domestic door-to-door delivery before 9:00 a.m. on the next possible business day (only available to specific areas)", "code": "I", "name": "DOMESTIC EXPRESS 9:00 I", "slug": "domestic_express_900_i"},
+   {"description": "Only for use with Jumbo Box Packaing Types", "code": "J", "name": "JUMBO BOX", "slug": "jumbo_box"},
+   {"description": "DHL Express 09:00 (doc): International express shipping of non-dutiable shipments with delivery before 9 am in USA, Canada and Mexico (only available to specific areas)", "code": "K", "name": "EXPRESS 9:00", "slug": "express_900"},
+   {"description": "DHL Express 10:30 (doc): International express shipping of non-dutiable shipments with delivery before 10.30 am in USA, Canada and Mexico (only available to specific areas)", "code": "L", "name": "EXPRESS 10:30 L", "slug": "express_1030_l"},
+   {"description": "DHL Express 10:30 (nondoc): International express shipping of dutiable shipments with delivery before 10.30 am in USA, Canada and Mexico (only available to specific areas)", "code": "M", "name": "EXPRESS 10:30 M", "slug": "express_1030_m"},
+   {"description": "DHL Domestic Express: National Express shipping of goods and documents. Domestic delivery by the end of the next possible working day", "code": "N", "name": "DOMESTIC EXPRESS", "slug": "domestic_express"},
+   {"description": "DHL Domestic Express: National Express shipping of goods and documents. Domestic delivery by 10:30 by the end of the next possible working day", "code": "O", "name": "DOMESTIC EXPRESS 10:30", "slug": "domestic_express_1030"},
+   {"description": "DHL Express Worldwide (nondoc): International express shipping of dutiable shipments outside the EU with delivery before 18:00 on the next possible business day", "code": "P", "name": "EXPRESS WORLDWIDE P", "slug": "express_worldwide_p"},
+   {"description": "DHL MEDICAL EXPRESS manages the transportation of time and temperature sensitive shipments for the Life Science industry. The solution comprises the outbound shipping of investigational medicines and clinical supplies to clinics and hospitals, through to the inbound return shipping of patient specimens to laboratories and research organizations", "code": "Q", "name": "MEDICAL EXPRESS Q", "slug": "medical_express_q"},
+   {"description": "Your international business correspondence, magazines, newspapers or other regular publications efficiently delivered", "code": "R", "name": "GLOBALMAIL BUSINESS", "slug": "globalmail_business"},
+   {"description": "DHL Same Day will pick up a shipment of virtually any size or weight and get it to its destination within hours. DHL Same Day features include: Next flight out service to more than 220 countries and territories. Door-to-door service, 24 hours a day, 7 days a week, 365 days a year", "code": "S", "name": "SAME DAY", "slug": "same_day"},
+   {"description": "DHL Express 12:00 (doc): International express shipping of non-dutiable shipments and documents with delivery before 12 noon (only available to specific areas)", "code": "T", "name": "EXPRESS 12:00 T", "slug": "express_1200_t"},
+   {"description": "DHL Express Worldwide (EU): International express shipping within the EU with delivery before 18:00 on the next possible business day", "code": "U", "name": "EXPRESS WORLDWIDE U", "slug": "express_worldwide_u"},
+   {"description": "Europack Shipments", "code": "V", "name": "EUROPACK V", "slug": "europack_v"},
+   {"description": "Door-to-door delivery of single or multi-piece shipments and pallets within a certain number of days", "code": "W", "name": "ECONOMY SELECT W", "slug": "economy_select_w"},
+   {"description": "With DHL EXPRESS ENVELOPE you can ensure documents that are not subject to customs processes, up to a weight of 300 grams, are delivered before the end of the working day. All over the world", "code": "X", "name": "EXPRESS ENVELOPE", "slug": "express_envelope"},
+   {"description": "DHL Express 12:00 (nondoc): International express shipping of dutiable shipments and documents with delivery before 12 noon (only available to specific areas)", "code": "Y", "name": "EXPRESS 12:00 Y", "slug": "express_1200_y"}
+  ],
+  "short_description": "Globally certified DHL solution supporting all regions including Europe, US and Asia. Generate labels, electronic trade documents and special services",
+  "special_services": [
+   {"code": "Y", "name": "Hide account", "slug": "hide_account"},
+   {"code": "DD", "name": "Duties & Taxes Paid", "slug": "duties_and_taxes_paid"},
+   {"code": "HB", "name": "Lithium Ion PI965 Section II", "slug": "lithium_ion_pi965_section_ii"},
+   {"code": "HV", "name": "Lithium Ion PI967 Section II", "slug": "lithium_ion_pi967_section_ii"},
+   {"code": "HC", "name": "Dry Ice UN1845", "slug": "dry_ice_un1845"},
+   {"code": "HD", "name": "Lithium Ion PI965-966 Section II", "slug": "lithium_ion_pi965_966_section_ii"},
+   {"code": "HH", "name": "Excepted Quantity", "slug": "excepted_quantity"},
+   {"code": "HK", "name": "Consumer Commodities", "slug": "consumer_commodities"},
+   {"code": "SX", "name": "No Signature Required", "slug": "no_signature_required"},
+   {"code": "II", "name": "Insurance", "slug": "insurance", "fields": [{"name": "Insurance Cost", "node": "shipment", "required": true, "slug": "insurance_cost", "type": "decimal"}]},
+   {"code": "WY", "name": "Paperless Trade", "slug": "paperless_trade"},
+   {"code": "PT", "name": "Data Staging 3 Months", "slug": "data_staging_03"}
+  ],
+  "supports_inbound": false,
+  "billing_address_required": false,
+  "deprecated_by": "my_dhl_express"
+ }
+}

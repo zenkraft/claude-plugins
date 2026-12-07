@@ -141,9 +141,11 @@ hits=$(echo "$FILES" | grep -v -e '^tools/forbidden-patterns.local$' | xargs gre
 [ -z "$hits" ] && ok "no forbidden strings" || { err "forbidden strings:"; echo "$hits" >&2; }
 
 # API keys are long mixed-case alphanumerics; 32-char hex example IDs from the spec are allowed.
-keys=$(echo "$FILES" | xargs grep -noIE '[A-Za-z0-9_-]{40,}' 2>/dev/null \
+# Lockfiles hold sha512 integrity hashes, not secrets: skip them in this scan only.
+KEYFILES=$(echo "$FILES" | grep -vE '(^|/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml)$')
+keys=$(echo "$KEYFILES" | xargs grep -noIE '[A-Za-z0-9_-]{40,}' 2>/dev/null \
   | grep -vE ':[a-z0-9_-]+$' | grep -vE ':X{20,}$' | grep -vE ':-{20,}$')
-keys2=$(echo "$FILES" | xargs grep -nIiE '(zkkey|api[_-]?key)["'"'"']?\s*[:=]\s*["'"'"'][A-Za-z0-9]{16,}' 2>/dev/null)
+keys2=$(echo "$KEYFILES" | xargs grep -nIiE '(zkkey|api[_-]?key)["'"'"']?\s*[:=]\s*["'"'"'][A-Za-z0-9]{16,}' 2>/dev/null)
 [ -z "$keys$keys2" ] && ok "no key-like secrets" || { err "possible secrets:"; printf '%s\n' "$keys" "$keys2" | sed '/^$/d' >&2; }
 
 [ $fail -eq 0 ] && echo "All checks passed." || echo "Validation failed." >&2

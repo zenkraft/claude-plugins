@@ -68,18 +68,22 @@ Example prompts:
 ```
 .claude-plugin/marketplace.json     marketplace "zenkraft"
 plugins/zenkraft-api/               the plugin (skills only)
-  skills/zenkraft-api-integration/  SKILL.md, reference/, templates/
+  skills/zenkraft-api-integration/  SKILL.md, reference/, templates/, fixtures/meta/
+tests/python, tests/typescript      offline tests for the client templates (not part of the plugin)
 tools/                              maintenance scripts (not part of the plugin)
 ```
 
 Maintainers:
 
 ```
-tools/sync-openapi.sh      # refresh reference/openapi.yaml from the Zenkraft API spec
+tools/sync-openapi.sh      # refresh reference/openapi.yaml from the Zenkraft API spec, then summarise changes
+tools/openapi-check.py     # structural check of the spec and a diff against the previous one
 tools/validate.sh          # strict plugin validation, skill checks, directory rules, forbidden-string scan
 tools/check-release.sh     # version bump, matching versions, dated CHANGELOG entry (vs origin/main)
 tools/build-skill-zip.sh   # build dist/zenkraft-api-integration.zip
 tools/run-evals.sh         # trigger + answer-quality evals (tools/evals), no network/code tools; costs model usage
+python -m pytest -q tests/python                       # Python template tests (pip install -r tests/python/requirements-dev.txt)
+(cd tests/typescript && npm ci && npm run typecheck && npm test)   # TypeScript template tests (Node 22.18+)
 ```
 
 Releases: bump the version in `plugin.json` and `marketplace.json` and update `CHANGELOG.md`. When that reaches

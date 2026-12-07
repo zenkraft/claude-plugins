@@ -1,6 +1,6 @@
 {
   "name": "zenkraft-api",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Integrate with the Zenkraft multi-carrier shipping API: rates, labels, tracking, webhooks, returns, pickups and manifests, with error handling and safe retries.",
   "author": {
     "name": "Zenkraft",

@@ -4,6 +4,8 @@
 # replacing servers with the public hosts, and scrubbing non-public examples and fields.
 #
 # Usage: tools/sync-openapi.sh path/to/openapi.yaml   (or set ZENKRAFT_OPENAPI_SPEC)
+# Prints structural checks and a change summary (tools/openapi-check.py) to review before
+# updating the reference docs, which are maintained by hand.
 # Requires: python3 with PyYAML.
 set -euo pipefail
 
@@ -14,6 +16,11 @@ DEST="$ROOT/plugins/zenkraft-api/skills/zenkraft-api-integration/reference/opena
 PUBLIC="$ROOT/tools/public-paths.txt"
 
 [ -f "$SRC" ] || { echo "source spec not found: $SRC" >&2; exit 1; }
+
+# Keep the current version to summarise what changed (tools/openapi-check.py).
+OLD="$(mktemp)"
+trap 'rm -f "$OLD"' EXIT
+[ -f "$DEST" ] && cp "$DEST" "$OLD" || : > "$OLD"
 
 python3 - "$SRC" "$DEST" "$PUBLIC" <<'PY'
 import re
@@ -83,7 +90,80 @@ for item in spec["paths"].values():
 
 spec = scrub(spec)
 
-# Corrections where the source spec doesn't match what the API returns.
+# Corrections where the source spec doesn't match what the API does (verified in the API code).
+paths = spec["paths"]
+
+# PATCH /ship (upload trade documents) and PUT /track (push your own checkpoints) exist in the API
+# but not in the source spec. Their bodies are NOT wrapped in a root object.
+if "/ship" in paths and "patch" not in paths["/ship"]:
+    paths["/ship"]["patch"] = {
+        "tags": paths["/ship"].get("post", {}).get("tags", []),
+        "summary": "Upload trade documents",
+        "operationId": "upload_documents",
+        "description": "Without tracking_number the documents are stored and their ids returned, to reference "
+        "in a later /ship (paperless trade). With tracking_number (and shipping_account) they are sent to the "
+        "carrier for that shipment. Carrier support varies.",
+        "requestBody": {"required": True, "content": {"application/json": {"schema": {
+            "type": "object",
+            "required": ["documents"],
+            "properties": {
+                "tracking_number": {"type": "string"},
+                "shipping_account": {"type": "string", "description": "Required with tracking_number"},
+                "documents": {"type": "array", "minItems": 1, "items": {
+                    "type": "object",
+                    "required": ["document", "document_type"],
+                    "properties": {
+                        "document": {"type": "string", "description": "base64 document"},
+                        "document_type": {"type": "string"},
+                    },
+                }},
+            },
+        }}}},
+        "responses": {
+            "200": {"description": "Stored documents (with ids) or the carrier upload result",
+                    "content": {"application/json": {"schema": {"type": "object"}}}},
+            "400": {"description": "Error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/error"}}}},
+        },
+    }
+if "/track" in paths and "put" not in paths["/track"]:
+    post = paths["/track"].get("post", {})
+    paths["/track"]["put"] = {
+        "tags": post.get("tags", []),
+        "summary": "Push your own tracking checkpoints",
+        "operationId": "track_put",
+        "description": "Adds checkpoints for a tracking number and sends tracking webhooks. Returns the same shape "
+        "as POST /track.",
+        "requestBody": {"required": True, "content": {"application/json": {"schema": {
+            "type": "object",
+            "required": ["tracking_number", "checkpoints"],
+            "properties": {
+                "tracking_number": {"type": "string"},
+                "shipping_account": {"type": "string"},
+                "checkpoints": {"type": "array", "minItems": 1, "items": {
+                    "type": "object",
+                    "required": ["status", "time"],
+                    "additionalProperties": False,
+                    "properties": {
+                        "description": {"type": "string"},
+                        "status": {"type": "string"},
+                        "status_code": {"type": "string"},
+                        "tracking_stage": {"type": "string"},
+                        "time": {"type": "string"},
+                        "pod": {"type": "array", "items": {}},
+                        "location": {"type": "object", "properties": {
+                            k: {"type": "string"} for k in ("city", "state", "postal_code", "country")
+                        }},
+                    },
+                }},
+            },
+        }}}},
+        "responses": post.get("responses", {}),
+    }
+
+# POST /location answers 201, not 200.
+loc_post = paths.get("/location", {}).get("post")
+if loc_post and "200" in loc_post.get("responses", {}) and "201" not in loc_post["responses"]:
+    loc_post["responses"]["201"] = loc_post["responses"].pop("200")
 # GET /shipments wraps the list in {"shipments": [...]} and is paginated (page, page_size <= 100).
 shipments_get = spec["paths"].get("/shipments", {}).get("get")
 if shipments_get:
@@ -157,3 +237,10 @@ with open(dest, "w") as fh:
 print(f"wrote {dest}: {len(spec['paths'])} public paths ({skipped} left out), "
       f"{len(reachable)} schemas ({len(removed)} unreferenced removed)")
 PY
+
+# Structural checks on the result, and a change summary for review.
+if [ -s "$OLD" ]; then
+  python3 "$ROOT/tools/openapi-check.py" "$DEST" "$OLD"
+else
+  python3 "$ROOT/tools/openapi-check.py" "$DEST"
+fi
