@@ -3,7 +3,13 @@
 All notable changes to this repository are documented here.
 The plugin follows [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - Unreleased
+## [Unreleased]
+
+### Added
+- Pull request checks: Claude directory pre-submission rules in `tools/validate.sh`, and
+  `tools/check-release.sh` for version bumps, matching versions and dated changelog entries.
+
+## [0.1.0] - 2026-12-07
 
 ### Added
 - `zenkraft` plugin marketplace with the `zenkraft-api` plugin.
