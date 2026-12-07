@@ -83,6 +83,23 @@ for item in spec["paths"].values():
 
 spec = scrub(spec)
 
+# Corrections where the source spec doesn't match what the API returns.
+# GET /shipments wraps the list in {"shipments": [...]} and is paginated (page, page_size <= 100).
+shipments_get = spec["paths"].get("/shipments", {}).get("get")
+if shipments_get:
+    ok = shipments_get["responses"]["200"]["content"]["application/json"]
+    if ok["schema"].get("type") == "array":
+        ok["schema"] = {"type": "object", "required": ["shipments"], "properties": {"shipments": ok["schema"]}}
+    names = {p.get("name") for p in shipments_get.get("parameters", [])}
+    for name, desc, extra in (
+        ("page", "Page number, starting at 1", {"minimum": 1, "default": 1}),
+        ("page_size", "Items per page", {"minimum": 1, "maximum": 100, "default": 20}),
+    ):
+        if name not in names:
+            shipments_get.setdefault("parameters", []).append(
+                {"in": "query", "name": name, "required": False, "schema": {"type": "integer", **extra}, "description": desc}
+            )
+
 # Only the public production hosts are published.
 spec["servers"] = [
     {"url": "https://api.zenkraft.com/", "description": "Production (US)"},

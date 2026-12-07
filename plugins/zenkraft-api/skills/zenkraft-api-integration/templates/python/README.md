@@ -20,8 +20,9 @@ except ZenkraftError as err:
     raise
 ```
 
-- `ship()` never creates a second label after a timeout: it looks the reference up first. If it returns
-  `{"recovered": True}`, the earlier attempt succeeded. Fetch status/labels with the returned `id`.
+- `ship()` never creates a second label after a timeout, or when your job calls it again with the same reference:
+  it looks the reference up first. If it returns `{"recovered": True}`, the earlier attempt succeeded.
+  Fetch status/labels with the returned `id`.
 - `/ship` can take up to about 150 s. Call it from a background job, not inside a web request.
 - Webhooks: pass the **raw** body bytes to `verify_webhook_signature(raw, request.headers["X-Zenkraft-Hmac-SHA256"], api_key)`.
 - Run `python zenkraft_client.py` with `ZENKRAFT_SHIPPING_ACCOUNT` set for a test-mode smoke test.

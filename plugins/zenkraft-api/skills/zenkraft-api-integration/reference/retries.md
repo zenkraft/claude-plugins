@@ -53,13 +53,18 @@ number, so you can check for the shipment before retrying:
 4. "Fix the request" error → don't retry. Surface the error.
 5. **Unknown outcome** (network error, client timeout, HTTP 5xx/504, `request_timeout`, `unexpected_exception`)
    or a retryable carrier code → **look up before retrying**:
-   - `GET /shipments?tracking_number=<client reference>`: a substring search over tracking and reference
-     numbers, newest first.
+   - `GET /shipments?tracking_number=<client reference>&type=outbound&page_size=100` (`type=return` for a
+     return label): a substring search over tracking and reference numbers, newest first. The response is
+     `{"shipments": [...]}`. Read further pages (`page=2`, ...) until you find a match or get a page with fewer
+     than 100 items.
    - Keep only items whose `reference_number` **equals** your reference (exact match), and
      `is_return` matches. Wait a few seconds and query again once, because the record can lag the carrier slightly.
    - Found → the shipment exists. Use its `id` / `tracking_number`, fetch status via `GET /ship/{id}` or
      `GET /shipments/{id}`, and get the label (see the caveat below). **Don't call `/ship` again.**
-   - Not found → retry `/ship` with the **same** reference, with backoff, at most 2–3 times.
+   - Not found → retry `/ship` with the **same** reference, with backoff, at most 2–3 times. After the last
+     failed attempt, look up once more before reporting a failure.
+   - Whenever you call `/ship` again for a reference you've used before (a job retry, a restart after a
+     crash), run this lookup **first**. The templates' `ship()` always does.
 6. If the label can't be recovered, `POST /cancel` the found shipment and create a new one, rather than
    leaving an orphan label that may be billed.
 

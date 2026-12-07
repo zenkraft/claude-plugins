@@ -19,8 +19,9 @@ try {
 }
 ```
 
-- `ship()` never creates a second label after a timeout: it looks the reference up first. If it returns
-  `{ recovered: true }`, the earlier attempt succeeded. Fetch status/labels with the returned `id`.
+- `ship()` never creates a second label after a timeout, or when your job calls it again with the same reference:
+  it looks the reference up first. If it returns `{ recovered: true }`, the earlier attempt succeeded.
+  Fetch status/labels with the returned `id`.
 - `/ship` can take up to about 150 s. Run it in a background job/queue, not inside an HTTP handler.
 - Webhooks (Express): `app.post(path, express.raw({ type: "application/json" }), ...)`, then
   `verifyWebhookSignature(req.body, req.get("X-Zenkraft-Hmac-SHA256"), process.env.ZENKRAFT_API_KEY!)`.

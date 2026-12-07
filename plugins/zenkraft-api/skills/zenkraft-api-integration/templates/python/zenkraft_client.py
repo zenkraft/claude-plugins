@@ -37,6 +37,10 @@ RETRYABLE_CODES = {
     "unexpected_exception",
 }
 
+# GET /shipments pages: at most 100 items per page. Stop after this many pages.
+LOOKUP_PAGE_SIZE = 100
+LOOKUP_MAX_PAGES = 10
+
 # Zenkraft stops a request after 150 s, so slow operations need a longer client timeout.
 FAST_TIMEOUT = httpx.Timeout(30.0, connect=10.0)
 CARRIER_TIMEOUT = httpx.Timeout(90.0, connect=10.0)
@@ -85,6 +89,11 @@ class ZenkraftClient:
         )
 
     def __post_init__(self) -> None:
+        self.region = self.region.strip().lower()
+        if self.region not in BASE_URLS:
+            raise ValueError(
+                f"ZENKRAFT_REGION must be one of {sorted(BASE_URLS)}, got {self.region!r}"
+            )
         self._http = httpx.Client(
             base_url=BASE_URLS[self.region],
             headers={"zkkey": self.api_key, "Content-Type": "application/json"},
@@ -147,12 +156,30 @@ class ZenkraftClient:
         result = self._call_with_retry("POST", "/rate", json=body, timeout=CARRIER_TIMEOUT)
         return cast(list[Json], result["rates"])
 
-    def find_shipment_by_reference(self, reference: str) -> Json | None:
-        """Exact match on the reference number (the API search is a substring match)."""
-        result = self._call_with_retry("GET", "/shipments", params={"tracking_number": reference})
-        for item in result.get("shipments", []):
-            if item.get("reference_number") == reference:
-                return cast(Json, item)
+    def find_shipment_by_reference(
+        self, reference: str, shipment_type: str = "outbound"
+    ) -> Json | None:
+        """Find a shipment whose reference number is exactly `reference`.
+
+        The API search is a substring match over tracking and reference numbers, newest first,
+        so read every page and keep only exact matches of the same type (outbound or return).
+        """
+        for page in range(1, LOOKUP_MAX_PAGES + 1):
+            params = {
+                "tracking_number": reference,
+                "type": shipment_type,
+                "page_size": str(LOOKUP_PAGE_SIZE),
+                "page": str(page),
+            }
+            result = self._call_with_retry("GET", "/shipments", params=params)
+            items = result.get("shipments", [])
+            for item in items:
+                if item.get("reference_number") == reference and item.get("is_return") == (
+                    shipment_type == "return"
+                ):
+                    return cast(Json, item)
+            if len(items) < LOOKUP_PAGE_SIZE:
+                return None
         return None
 
     def ship(self, shipment: Json, reference_type: str, reference: str) -> Json:
@@ -162,7 +189,11 @@ class ZenkraftClient:
         `reference_type` is a slug from the carrier's `references` meta (e.g. "reference_1").
         Returns {"shipment": {...}} from /ship, or {"shipment": <found item>, "recovered": True}
         when an earlier attempt turned out to have succeeded (labels may then need recovery).
+
+        Safe to call again with the same reference after an error or a crash: it looks the
+        reference up before the first POST and again after any unknown outcome.
         """
+        shipment_type = str(shipment.get("type", "outbound")).lower()
         body = {
             "shipment": {
                 "test": self.test,
@@ -171,18 +202,25 @@ class ZenkraftClient:
                 + [r for r in shipment.get("references", []) if r.get("value") != reference],
             }
         }
+        # A previous call (or process) may already have created it.
+        found = self.find_shipment_by_reference(reference, shipment_type)
+        if found:
+            return {"shipment": found, "recovered": True}
         for attempt in range(self.max_attempts):
             try:
                 return cast(Json, self._call("POST", "/ship", json=body, timeout=SLOW_TIMEOUT))
             except ZenkraftError as exc:
-                if not exc.retryable or attempt == self.max_attempts - 1:
+                if not exc.retryable:
                     raise
-                # Outcome unknown: the carrier may have created the label. Look before retrying.
+                # Outcome unknown: the carrier may have created the label. Look before retrying,
+                # and before giving up, so the caller never has to guess.
                 for wait in (0, 5):
                     time.sleep(wait)
-                    found = self.find_shipment_by_reference(reference)
+                    found = self.find_shipment_by_reference(reference, shipment_type)
                     if found:
                         return {"shipment": found, "recovered": True}
+                if attempt == self.max_attempts - 1:
+                    raise
                 _backoff(attempt)
         raise AssertionError("unreachable")
 
@@ -223,7 +261,8 @@ def verify_webhook_signature(raw_body: bytes, signature_header: str | None, api_
     """Check X-Zenkraft-Hmac-SHA256 against the *raw* request body (before JSON parsing)."""
     digest = hmac.new(api_key.encode(), raw_body, hashlib.sha256).digest()
     expected = base64.b64encode(digest).decode()
-    return hmac.compare_digest(expected, signature_header or "")
+    # Compare bytes: compare_digest raises TypeError on a str with non-ASCII characters.
+    return hmac.compare_digest(expected.encode(), (signature_header or "").encode())
 
 
 def _backoff(attempt: int, base: float = 1.0, cap: float = 30.0) -> None:

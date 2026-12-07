@@ -24,6 +24,10 @@ const RETRYABLE_CODES = new Set([
   "unexpected_exception",
 ]);
 
+// GET /shipments pages: at most 100 items per page. Stop after this many pages.
+const LOOKUP_PAGE_SIZE = 100;
+const LOOKUP_MAX_PAGES = 10;
+
 // Zenkraft stops a request after 150 s, so slow operations need a longer client timeout.
 const FAST_MS = 30_000;
 const CARRIER_MS = 90_000;
@@ -76,6 +80,9 @@ export class ZenkraftClient {
   readonly test: boolean;
 
   constructor(apiKey: string, region: Region = "us", test = true, maxAttempts = 3) {
+    if (!Object.hasOwn(BASE_URLS, region)) {
+      throw new Error(`Zenkraft region must be one of ${Object.keys(BASE_URLS).join(", ")}, got "${region}"`);
+    }
     this.apiKey = apiKey;
     this.baseUrl = BASE_URLS[region];
     this.test = test;
@@ -85,7 +92,7 @@ export class ZenkraftClient {
   static fromEnv(): ZenkraftClient {
     const key = process.env.ZENKRAFT_API_KEY;
     if (!key) throw new Error("ZENKRAFT_API_KEY is not set");
-    const region = (process.env.ZENKRAFT_REGION ?? "us") as Region;
+    const region = (process.env.ZENKRAFT_REGION ?? "us").trim().toLowerCase() as Region; // checked in the constructor
     return new ZenkraftClient(key, region, process.env.ZENKRAFT_TEST?.toLowerCase() !== "false");
   }
 
@@ -107,7 +114,18 @@ export class ZenkraftClient {
     }
 
     const requestId = resp.headers.get("X-Request-ID");
-    const text = await resp.text();
+    let text: string;
+    try {
+      text = await resp.text(); // the timeout also covers reading the body
+    } catch (err) {
+      throw new ZenkraftError(
+        null,
+        `transport error while reading the response: ${String(err)}`,
+        null,
+        null,
+        requestId,
+      );
+    }
     let data: unknown = null;
     try {
       data = text ? JSON.parse(text) : null;
@@ -157,13 +175,29 @@ export class ZenkraftClient {
     return res.rates;
   }
 
-  /** Exact match on the reference number (the API search is a substring match). */
-  async findShipmentByReference(reference: string): Promise<ShipmentListItem | null> {
-    const res = await this.callWithRetry<{ shipments: ShipmentListItem[] }>(
-      "GET",
-      `/shipments?tracking_number=${encodeURIComponent(reference)}`,
-    );
-    return res.shipments.find((s) => s.reference_number === reference) ?? null;
+  /**
+   * Find a shipment whose reference number is exactly `reference`.
+   * The API search is a substring match over tracking and reference numbers, newest first,
+   * so read every page and keep only exact matches of the same type (outbound or return).
+   */
+  async findShipmentByReference(
+    reference: string,
+    shipmentType: "outbound" | "return" = "outbound",
+  ): Promise<ShipmentListItem | null> {
+    for (let page = 1; page <= LOOKUP_MAX_PAGES; page++) {
+      const query = new URLSearchParams({
+        tracking_number: reference,
+        type: shipmentType,
+        page_size: String(LOOKUP_PAGE_SIZE),
+        page: String(page),
+      });
+      const res = await this.callWithRetry<{ shipments?: ShipmentListItem[] }>("GET", `/shipments?${query}`);
+      const items = res.shipments ?? [];
+      const found = items.find((s) => s.reference_number === reference && s.is_return === (shipmentType === "return"));
+      if (found) return found;
+      if (items.length < LOOKUP_PAGE_SIZE) return null;
+    }
+    return null;
   }
 
   /**
@@ -172,23 +206,31 @@ export class ZenkraftClient {
    * `referenceType` is a slug from the carrier's `references` meta (e.g. "reference_1").
    * Returns the /ship response, or `{ shipment: <found item>, recovered: true }` when an
    * earlier attempt turned out to have succeeded (labels may then need recovery).
+   * Safe to call again with the same reference after an error or a crash: it looks the
+   * reference up before the first POST and again after any unknown outcome.
    */
   async ship(shipment: Json, referenceType: string, reference: string): Promise<Json> {
+    const shipmentType = String(shipment.type ?? "outbound").toLowerCase() === "return" ? "return" : "outbound";
     const others = ((shipment.references as Json[] | undefined) ?? []).filter((r) => r.value !== reference);
     const body = {
       shipment: { test: this.test, ...shipment, references: [{ type: referenceType, value: reference }, ...others] },
     };
+    // A previous call (or process) may already have created it.
+    const existing = await this.findShipmentByReference(reference, shipmentType);
+    if (existing) return { shipment: existing, recovered: true };
     for (let attempt = 0; ; attempt++) {
       try {
         return await this.call<Json>("POST", "/ship", body, SLOW_MS);
       } catch (err) {
-        if (!(err instanceof ZenkraftError) || !err.retryable || attempt >= this.maxAttempts - 1) throw err;
-        // Outcome unknown: the carrier may have created the label. Look before retrying.
+        if (!(err instanceof ZenkraftError) || !err.retryable) throw err;
+        // Outcome unknown: the carrier may have created the label. Look before retrying,
+        // and before giving up, so the caller never has to guess.
         for (const waitMs of [0, 5_000]) {
           await sleep(waitMs);
-          const found = await this.findShipmentByReference(reference);
+          const found = await this.findShipmentByReference(reference, shipmentType);
           if (found) return { shipment: found, recovered: true };
         }
+        if (attempt >= this.maxAttempts - 1) throw err;
         await backoff(attempt);
       }
     }

@@ -126,7 +126,7 @@ import base64, hashlib, hmac, os
 def verify_zenkraft_signature(raw_body: bytes, header_value: str) -> bool:
     key = os.environ["ZENKRAFT_API_KEY"].encode()
     expected = base64.b64encode(hmac.new(key, raw_body, hashlib.sha256).digest()).decode()
-    return hmac.compare_digest(expected, header_value or "")
+    return hmac.compare_digest(expected.encode(), (header_value or "").encode())  # bytes: safe for any header
 ```
 
 Django: use `request.body`. Flask: `request.get_data()`. FastAPI: `await request.body()`.

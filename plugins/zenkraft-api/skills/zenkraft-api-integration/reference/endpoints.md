@@ -184,8 +184,9 @@ Store `shipment.id` (Zenkraft ID) and `tracking_number` (carrier ID) right away.
 - `GET /ship/{shipment_id}`: current status of a shipment created through `/ship`.
 - `GET /shipments?tracking_number=<text>&type=outbound|return&page=1&page_size=20` lists your shipments,
   newest first. `tracking_number` is a **substring** search over both tracking number and reference number.
-  `page_size` is at most 100. Each item has `id`, `tracking_number`, `reference_number`, `carrier`,
-  `status`, `created` and `is_return`. Test shipments are included.
+  `page_size` is at most 100. The response is `{"shipments": [...]}`: there is no total or next-page flag, so a
+  page shorter than `page_size` is the last one. Each item has `id`, `tracking_number`, `reference_number`,
+  `carrier`, `status`, `created` and `is_return`. Test shipments are included.
 - `GET /shipments/{id}` adds `updated`, `shipping_account_id`, `estimated_delivery` and `checkpoints`.
 
 ## Track
