@@ -1,0 +1,14 @@
+{
+  "name": "zenkraft-api",
+  "version": "0.1.0",
+  "description": "Integrate with the Zenkraft multi-carrier shipping API: rates, labels, tracking, webhooks, returns, pickups and manifests, with error handling and safe retries.",
+  "author": {
+    "name": "Zenkraft",
+    "email": "support@zenkraft.com",
+    "url": "https://zenkraft.com"
+  },
+  "homepage": "https://zenkraft.com/docs/api",
+  "repository": "https://github.com/zenkraft/claude-plugins",
+  "license": "MIT",
+  "keywords": ["zenkraft", "shipping", "multi-carrier", "shipping-labels", "rating", "tracking", "webhooks", "returns", "pickups", "manifests"]
+}

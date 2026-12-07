@@ -1,0 +1,27 @@
+# OpenAPI paths published in the skill reference (reference/openapi.yaml).
+# Allowlist: any path not listed here is left out, so new endpoints stay out until reviewed.
+/shippingaccount
+/shippingaccount/{id}
+/rate
+/ship
+/ship/{shipment_id}
+/track
+/cancel
+/pickup
+/pickup/availability
+/dopu
+/manifest
+/manifest/{manifest_id}
+/webhook
+/webhook/callback/validate
+/webhook/{webhook_id}
+/shipments
+/shipments/{shipment_id}
+/location
+/location/{location_id}
+/return_methods
+/return_methods/{return_method_id}
+/returns
+/returns/confirm
+/returns/{return_id}
+/validate_address

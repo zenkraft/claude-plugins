@@ -1,0 +1,58 @@
+name: Release
+
+# On every push to main: if the version in plugin.json has no v<version> tag yet, tag the
+# commit, create the GitHub Release and attach zenkraft-api-integration.zip.
+# Commits that don't bump the version do nothing.
+#
+# Tagging and releasing happen in this one job on purpose: a tag pushed with GITHUB_TOKEN
+# does not start other workflows, so a separate "on tag" workflow would never run.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags are needed to see whether this version is released
+
+      - name: Read version
+        id: version
+        run: |
+          plugin=$(jq -r .version plugins/zenkraft-api/.claude-plugin/plugin.json)
+          market=$(jq -r '.plugins[] | select(.name == "zenkraft-api") | .version' .claude-plugin/marketplace.json)
+          if [ "$plugin" != "$market" ]; then
+            echo "::error::plugin.json version $plugin does not match marketplace.json version $market"
+            exit 1
+          fi
+          tag="v$plugin"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "$tag already released, nothing to do"
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build skill zip
+        if: steps.version.outputs.new == 'true'
+        run: tools/build-skill-zip.sh
+
+      - name: Tag and release
+        if: steps.version.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$TAG" dist/zenkraft-api-integration.zip \
+            --target "$GITHUB_SHA" --title "$TAG" --generate-notes

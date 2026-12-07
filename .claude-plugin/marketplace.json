@@ -1,0 +1,21 @@
+{
+  "name": "zenkraft",
+  "owner": {
+    "name": "Zenkraft",
+    "email": "support@zenkraft.com"
+  },
+  "metadata": {
+    "description": "Claude plugins for developers integrating with the Zenkraft multi-carrier shipping API.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "zenkraft-api",
+      "source": "./plugins/zenkraft-api",
+      "description": "Integrate with the Zenkraft multi-carrier shipping API: rates, labels, tracking, webhooks, returns, pickups and manifests, with error handling and safe retries.",
+      "version": "0.1.0",
+      "category": "development",
+      "keywords": ["shipping", "zenkraft", "carriers", "labels", "tracking", "api"]
+    }
+  ]
+}

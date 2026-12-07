@@ -1,0 +1,9 @@
+dist/
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+.env
+.ruff_cache/
+.mypy_cache/
+*.local
