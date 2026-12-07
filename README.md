@@ -76,13 +76,19 @@ Maintainers:
 
 ```
 tools/sync-openapi.sh      # refresh reference/openapi.yaml from the Zenkraft API spec
-tools/validate.sh          # strict plugin validation, skill checks, forbidden-string scan
+tools/validate.sh          # strict plugin validation, skill checks, directory rules, forbidden-string scan
+tools/check-release.sh     # version bump, matching versions, dated CHANGELOG entry (vs origin/main)
 tools/build-skill-zip.sh   # build dist/zenkraft-api-integration.zip
 tools/run-evals.sh         # trigger + answer-quality evals (tools/evals), no network/code tools; costs model usage
 ```
 
 Releases: bump the version in `plugin.json` and `marketplace.json` and update `CHANGELOG.md`. When that reaches
 `main`, `.github/workflows/release.yml` tags `v<version>`, creates the GitHub Release and attaches the skill zip.
+
+Pull requests run both checks (`.github/workflows/pr-checks.yml`). A PR that changes the plugin must bump the
+version and add a `## [X.Y.Z] - YYYY-MM-DD` CHANGELOG entry, unless it has the `skip-release` label (its changes
+then ship with the next release). Private forbidden terms for the string scan go in the `FORBIDDEN_PATTERNS`
+repository secret, one regex per line.
 
 ## License
 

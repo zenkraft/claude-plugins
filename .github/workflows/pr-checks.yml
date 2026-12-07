@@ -1,0 +1,60 @@
+name: PR checks
+
+# Runs on every pull request to main:
+#   - tools/validate.sh: strict plugin validation, skill checks, claude.ai compatibility,
+#     Claude directory pre-submission rules, forbidden strings and secrets
+#   - tools/check-release.sh: version bump, matching versions, dated CHANGELOG entry, free tag
+# Label a PR `skip-release` to merge plugin changes without a version bump (they ship with the
+# next release).
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code (for claude plugin validate; no login needed)
+        run: npm install -g @anthropic-ai/claude-code
+
+      # Organisation-specific forbidden terms stay out of the public repo: store them as the
+      # FORBIDDEN_PATTERNS secret (one extended regex per line). Without it only generic checks run.
+      - name: Load private forbidden patterns
+        env:
+          FORBIDDEN_PATTERNS: ${{ secrets.FORBIDDEN_PATTERNS }}
+        run: |
+          if [ -n "$FORBIDDEN_PATTERNS" ]; then
+            printf '%s\n' "$FORBIDDEN_PATTERNS" > tools/forbidden-patterns.local
+          fi
+
+      - name: Validate plugin
+        run: tools/validate.sh
+
+      - name: Build skill zip
+        run: tools/build-skill-zip.sh
+
+  release-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check version, changelog and tag
+        env:
+          SKIP_VERSION_BUMP: ${{ contains(github.event.pull_request.labels.*.name, 'skip-release') && '1' || '0' }}
+        run: tools/check-release.sh "${{ github.event.pull_request.base.sha }}"

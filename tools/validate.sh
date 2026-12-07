@@ -3,7 +3,8 @@
 #   1. `claude plugin validate --strict` on the plugin and the marketplace
 #   2. skill frontmatter (name matches folder, description present and within limits, size)
 #   3. claude.ai / Cowork compatibility (skills only: no bin/, hooks, agents, local MCP, user_config...)
-#   4. forbidden strings: internal hosts and tools, ticket IDs, key-like secrets
+#   4. Claude directory pre-submission rules (name, README, license, file types and sizes)
+#   5. forbidden strings: internal hosts and tools, ticket IDs, key-like secrets
 # Usage: tools/validate.sh            (exit 1 on any failure)
 set -uo pipefail
 
@@ -73,7 +74,55 @@ fi
 grep -rq 'user_config' "$PLUGIN" && err "plugin references \${user_config.*}"
 [ $fail -eq 0 ] && ok "claude.ai compatibility (skills only)"
 
-# 4. Forbidden strings (whole repo: it is public) --------------------------------
+# 4. Claude directory pre-submission rules -------------------------------------------
+# https://claude.com/docs/plugins/pre-submission-checklist (the portal's Validate runs more checks)
+python3 - "$PLUGIN" <<'PY' || fail=1
+import json, pathlib, re, subprocess, sys
+plugin = pathlib.Path(sys.argv[1])
+manifest = json.loads((plugin / ".claude-plugin/plugin.json").read_text())
+problems = []
+name = manifest.get("name", "")
+if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) or len(name) > 64:
+    problems.append(f"plugin name '{name}' must be kebab-case, at most 64 characters")
+reserved = {"claude", "anthropic", "official", "plugin", "mcp", "test"}
+if name in reserved or set(name.split("-")) & {"claude", "anthropic", "official"}:
+    problems.append(f"plugin name '{name}' uses a reserved word or implies it is official")
+for field in ("description", "author", "version"):
+    if not manifest.get(field):
+        problems.append(f"plugin.json has no {field}")
+if not manifest.get("license") and not (plugin / "LICENSE").exists():
+    problems.append("no license field in plugin.json and no LICENSE file in the plugin folder")
+readme = plugin / "README.md"
+words = len(readme.read_text().split()) if readme.exists() else 0
+if words < 40:
+    problems.append(f"plugin README.md has {words} words (at least 40)")
+root = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=plugin,
+                                   capture_output=True, text=True, check=True).stdout.strip())
+files = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", str(plugin)],
+                       cwd=root, capture_output=True, check=True).stdout.decode().split("\0")
+paths = [pathlib.Path(f) for f in files if f]
+if len(paths) > 512:
+    problems.append(f"plugin has {len(paths)} files (at most 512)")
+for rel in paths:
+    f = root / rel
+    if f.name in {".DS_Store", "Thumbs.db", "desktop.ini"}:
+        problems.append(f"junk file {rel}")
+    if f.is_symlink():
+        problems.append(f"symlink {rel}")
+        continue
+    size = f.stat().st_size
+    if size > 256 * 1024:
+        problems.append(f"{rel} is {size // 1024} KiB (files over 256 KiB are held for review)")
+    if b"\0" in f.read_bytes()[:8192]:
+        problems.append(f"binary file {rel} (held for review)")
+if (root / ".gitmodules").exists():
+    problems.append("repo uses git submodules")
+if problems:
+    sys.exit("\n".join(f"FAIL: directory rules: {p}" for p in problems))
+print(f"ok:   Claude directory rules ({len(paths)} files, README {words} words)")
+PY
+
+# 5. Forbidden strings (whole repo: it is public) --------------------------------
 cd "$ROOT"
 FILES=$(git ls-files --cached --others --exclude-standard | grep -v -e '^tools/validate.sh$' -e '^dist/')
 # Generic checks live here. Organisation-specific terms (internal hosts, tools, ticket keys)
