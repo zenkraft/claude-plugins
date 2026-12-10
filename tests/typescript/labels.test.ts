@@ -8,7 +8,7 @@ import {
   InvalidResponseError,
   downloadLabel,
   saveLabel,
-} from "../../plugins/zenkraft-api/skills/zenkraft-api-integration/templates/typescript/zenkraftClient.ts";
+} from "../../template-src/typescript/zenkraftClient.ts";
 import { API_KEY, installFetch, makeClient } from "./helpers.ts";
 
 const PDF = Buffer.from("%PDF-1.4 label");

@@ -1,7 +1,7 @@
 # Python template
 
 `zenkraft_client.py` is a single-file Zenkraft client for Python 3.10+ that depends only on `httpx`.
-Copy it into your project and adapt it. `webhook_fastapi.py` is an optional FastAPI example for receiving webhooks.
+Save the code block from `zenkraft_client.md` as `zenkraft_client.py` in your project and adapt it. Each `.md` file in this folder holds one source file, named in its heading. `webhook_fastapi.py` is an optional FastAPI example for receiving webhooks.
 
 > The client was tested **offline only**, against mocked HTTP responses. It has never been run against the
 > live API. Before you use it in production, run your own test-mode checks (see "Smoke test" below).

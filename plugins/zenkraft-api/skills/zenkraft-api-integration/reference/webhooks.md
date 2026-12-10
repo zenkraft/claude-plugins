@@ -123,7 +123,7 @@ Tracking events have the same shape as a `/track` response, for example (abridge
 7. **Monitor:** signature failures, 5xx rate, queue depth/age, dead letters, and "no webhooks received for N
    hours" (it can mean your endpoint or subscription broke).
 
-Complete handlers: `templates/python/webhook_fastapi.py` and `templates/typescript/webhookExpress.ts`, both built
+Complete handlers: `templates/python/webhook_fastapi.md` and `templates/typescript/webhookExpress.md`, both built
 on a framework-agnostic `handle_webhook` / `handleWebhook` in the client templates.
 
 ## Deduplication
@@ -180,7 +180,7 @@ def verify_zenkraft_signature(raw_body: bytes, header_value: str | None) -> bool
 ```
 
 Express (Node 20+), verification only. The full handler that persists before acknowledging is in
-`templates/typescript/webhookExpress.ts`:
+`templates/typescript/webhookExpress.md`:
 
 ```ts
 import crypto from "node:crypto";

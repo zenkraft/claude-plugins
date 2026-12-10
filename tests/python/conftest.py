@@ -1,4 +1,4 @@
-"""Shared test setup: puts the Python template on sys.path and provides offline fakes.
+"""Shared test setup: puts template-src/python on sys.path and provides offline fakes.
 
 No test may touch the network: every client is built on httpx.MockTransport.
 """
@@ -17,11 +17,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE_DIR = (
     REPO_ROOT
-    / "plugins"
-    / "zenkraft-api"
-    / "skills"
-    / "zenkraft-api-integration"
-    / "templates"
+    / "template-src"
     / "python"
 )
 sys.path.insert(0, str(TEMPLATE_DIR))

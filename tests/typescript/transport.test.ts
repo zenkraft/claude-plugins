@@ -6,7 +6,7 @@ import {
   InvalidResponseError,
   TransportError,
   ZenkraftClient,
-} from "../../plugins/zenkraft-api/skills/zenkraft-api-integration/templates/typescript/zenkraftClient.ts";
+} from "../../template-src/typescript/zenkraftClient.ts";
 import { API_KEY, apiError, installFetch, json, makeClient, text } from "./helpers.ts";
 
 const META = "GET /meta/carrier/ups_rest";

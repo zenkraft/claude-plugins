@@ -11,16 +11,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMPLATES = (
-    ROOT
-    / "plugins"
-    / "zenkraft-api"
-    / "skills"
-    / "zenkraft-api-integration"
-    / "templates"
-    / "python"
-)
-# conftest.py normally puts templates/python on sys.path; keep this file runnable on its own.
+TEMPLATES = ROOT / "template-src" / "python"
+# conftest.py normally puts template-src/python on sys.path; keep this file runnable on its own.
 if str(TEMPLATES) not in sys.path:
     sys.path.insert(0, str(TEMPLATES))
 

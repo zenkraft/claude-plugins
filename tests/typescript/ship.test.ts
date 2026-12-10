@@ -5,7 +5,7 @@ import {
   ConfigurationError,
   InvalidResponseError,
   TransportError,
-} from "../../plugins/zenkraft-api/skills/zenkraft-api-integration/templates/typescript/zenkraftClient.ts";
+} from "../../template-src/typescript/zenkraftClient.ts";
 import { SHIP_OK, apiError, installFetch, json, makeClient, shipmentItem, text } from "./helpers.ts";
 
 const SHIPMENT = { shipping_account: "acc-1", service: "ups_ground", packages: [{ weight: 1 }] };

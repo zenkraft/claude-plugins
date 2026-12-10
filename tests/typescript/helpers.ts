@@ -2,7 +2,7 @@ import { mock } from "node:test";
 import {
   ZenkraftClient,
   type ZenkraftClientOptions,
-} from "../../plugins/zenkraft-api/skills/zenkraft-api-integration/templates/typescript/zenkraftClient.ts";
+} from "../../template-src/typescript/zenkraftClient.ts";
 
 export const API_KEY = "zk_live_SUPER_SECRET_KEY_0123456789";
 

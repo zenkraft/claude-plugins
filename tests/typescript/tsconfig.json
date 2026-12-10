@@ -22,6 +22,6 @@
   "include": [
     "*.test.ts",
     "helpers.ts",
-    "../../plugins/zenkraft-api/skills/zenkraft-api-integration/templates/typescript/*.ts"
+    "../../template-src/typescript/*.ts"
   ]
 }

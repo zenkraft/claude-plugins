@@ -39,7 +39,7 @@ was run or tested against the API unless it was, in this conversation.
 ## Operating modes
 
 - **Offline (default):** work from `reference/` and `templates/`. Mark every carrier-specific value that needs
-  checking against live meta. Snapshots in `fixtures/meta/` are dated examples, not current data.
+  checking against live meta. Never treat a remembered or example meta as current data.
 - **Meta-assisted:** the user provides a meta response (or an authorised meta call is made). Build carrier
   payloads from it, and say which meta and when it was fetched.
 - **Live execution:** only as described in "Live API calls" below.
@@ -77,9 +77,9 @@ was run or tested against the API unless it was, in this conversation.
 - Start from the templates and adapt; keep their safeguards (test-mode lock, key redaction, no redirects,
   timeouts with an overall deadline, operation-aware retries, conservative `ship()` results, safe label handling,
   signature checks that never throw):
-  - Python (`httpx`): `templates/python/zenkraft_client.py`; meta checks `meta_check.py`; persistent,
-    concurrency-safe shipment operations `ship_operations.py`; webhook handler `webhook_fastapi.py`.
-  - TypeScript (Node 20+, `fetch`): `templates/typescript/zenkraftClient.ts`; webhook handler `webhookExpress.ts`.
+  - Python (`httpx`): `templates/python/zenkraft_client.md`; meta checks `meta_check.md`; persistent,
+    concurrency-safe shipment operations `ship_operations.md`; webhook handler `webhook_fastapi.md`.
+  - TypeScript (Node 20+, `fetch`): `templates/typescript/zenkraftClient.md`; webhook handler `webhookExpress.md`.
 - Other languages (Java, C#, Go, PHP, Ruby...): same structure: one transport with timeouts and redaction, an
   error type with `code`/`message`/`detail`/`request_id`/category, retry policy by operation kind, a `ship()` that
   returns created/recovered/unknown_outcome/requires_reconciliation, and webhook verification over raw bytes.
@@ -139,6 +139,6 @@ or needs live meta.
 | `reference/gotchas.md` | Units, addresses, references, services, dates, test mode |
 | `reference/production-checklist.md` | Go-live checklist |
 | `reference/openapi.yaml` | OpenAPI 3 schema of the public endpoints (large: search it) |
-| `templates/`, `fixtures/meta/` | Client templates and dated meta snapshots |
+| `templates/` | Client templates: each `.md` holds one source file (`zenkraft_client.md` -> `zenkraft_client.py`) to save into the user's project |
 
 Support: support@zenkraft.com · API docs: https://zenkraft.com/docs/api

@@ -3,6 +3,18 @@
 All notable changes to this repository are documented here.
 The plugin follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-10
+
+Claude plugin directory compliance: the plugin now holds only Markdown, JSON and YAML, under 500 KiB.
+
+### Changed
+- Client templates ship as Markdown, one file per source file with the code in a fenced block
+  (`templates/python/zenkraft_client.md` -> `zenkraft_client.py`, and so on). The code is unchanged.
+  The sources live in `template-src/` (outside the plugin); `tools/build-templates.py` generates the Markdown.
+- Meta snapshots moved from the skill's `fixtures/meta/` to `tests/fixtures/meta/` (tests only).
+- `tools/validate.sh` checks the directory's allowed file types, the 500 KiB total and that the templates are
+  in sync with `template-src/`.
+
 ## [0.2.0] - 2026-12-07
 
 Reviewed against the API implementation, the public docs and the published OpenAPI spec. Several earlier

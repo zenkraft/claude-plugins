@@ -121,7 +121,7 @@ How Zenkraft applies them on `/ship` (not on `/rate`):
   `required: false` without `required: true` in the matching entry). The carrier may still need the field, so fill
   it when its condition matches.
 
-`templates/python/meta_check.py` evaluates a payload against a meta response with these rules and reports
+`templates/python/meta_check.md` (saved as `meta_check.py`) evaluates a payload against a meta response with these rules and reports
 missing fields and invalid values offline. Passing it means "consistent with this meta"; it can't tell you about
 account permissions, service availability on a lane, or carrier business rules.
 
@@ -214,5 +214,5 @@ reads them. Do not invent service slugs or field names.
 - Refresh after a `schema_validation_error` or `schema_field_required` that mentions a carrier field, and on a
   schedule; keep the time you fetched it next to the data.
 - Meta contains no credentials, but don't cache shipping-account `auth` alongside it.
-- Snapshots in `fixtures/meta/` are for offline work and tests only: each says when it was generated. Never treat
+- Example or older meta responses are for offline work only. Never treat
   them as current; fetch live meta before generating production payloads.

@@ -7,7 +7,7 @@ import {
   TestModeMismatchError,
   ZenkraftClient,
   redact,
-} from "../../plugins/zenkraft-api/skills/zenkraft-api-integration/templates/typescript/zenkraftClient.ts";
+} from "../../template-src/typescript/zenkraftClient.ts";
 import { API_KEY, apiError, installFetch, json, makeClient } from "./helpers.ts";
 
 describe("configuration", () => {

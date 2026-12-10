@@ -176,7 +176,7 @@ Unhandled:
 1. Read `message`: it names the field and the object (`recipient`, `packages`, `customs_items`...).
 2. For carrier fields, fetch `/meta/carrier/{slug}` and check the field's `node`, `type`, allowed
    `collection` slugs, `maxlength` and `dependency` (`carriers-and-meta.md`). The Python template's
-   `meta_check.py` does this offline against a meta response.
+   `meta_check.md` (saved as `meta_check.py`) does this offline against a meta response.
 3. Check `service`, `packaging`, `special_services` and `references[].type` are **slugs** from that carrier's meta.
 4. Check units and address format (`gotchas.md`).
 5. Reproduce in test mode (`"test": true`, after checking `has_test_server`), add `"debug": true` only for that

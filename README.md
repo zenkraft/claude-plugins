@@ -68,8 +68,10 @@ Example prompts:
 ```
 .claude-plugin/marketplace.json     marketplace "zenkraft"
 plugins/zenkraft-api/               the plugin (skills only)
-  skills/zenkraft-api-integration/  SKILL.md, reference/, templates/, fixtures/meta/
+  skills/zenkraft-api-integration/  SKILL.md, reference/, templates/ (generated Markdown)
+template-src/python, /typescript    client template sources (not part of the plugin)
 tests/python, tests/typescript      offline tests for the client templates (not part of the plugin)
+tests/fixtures/meta                 dated carrier meta snapshots used by the tests
 tools/                              maintenance scripts (not part of the plugin)
 ```
 
@@ -78,6 +80,7 @@ Maintainers:
 ```
 tools/sync-openapi.sh      # refresh reference/openapi.yaml from the Zenkraft API spec, then summarise changes
 tools/openapi-check.py     # structural check of the spec and a diff against the previous one
+tools/build-templates.py   # regenerate the plugin's Markdown templates after editing template-src/
 tools/validate.sh          # strict plugin validation, skill checks, directory rules, forbidden-string scan
 tools/check-release.sh     # version bump, matching versions, dated CHANGELOG entry (vs origin/main)
 tools/build-skill-zip.sh   # build dist/zenkraft-api-integration.zip

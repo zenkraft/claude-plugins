@@ -7,7 +7,7 @@ import {
   verifySignature,
   verifySignatureAny,
   type WebhookEvent,
-} from "../../plugins/zenkraft-api/skills/zenkraft-api-integration/templates/typescript/zenkraftClient.ts";
+} from "../../template-src/typescript/zenkraftClient.ts";
 
 const KEY = "zk_webhook_key";
 const OLD_KEY = "zk_old_key";

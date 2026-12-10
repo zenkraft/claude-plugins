@@ -125,7 +125,7 @@ Two workers that both look up, find nothing and call `/ship` create two labels. 
 
 In-process locks (threading locks, a single Node event loop) don't protect you across processes or hosts. A
 distributed lock (e.g. Redis) works too, but the database constraint is still needed as the final guard.
-`templates/python/ship_operations.py` implements this pattern with SQLite as a reference; port the SQL to your
+`templates/python/ship_operations.md` implements this pattern with SQLite as a reference; port the SQL to your
 database.
 
 ### 4. Call `/ship`

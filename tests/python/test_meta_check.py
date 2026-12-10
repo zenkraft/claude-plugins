@@ -6,15 +6,15 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-SKILL = ROOT / "plugins" / "zenkraft-api" / "skills" / "zenkraft-api-integration"
-# conftest.py normally puts templates/python on sys.path; keep this file runnable on its own.
-if str(SKILL / "templates" / "python") not in sys.path:
-    sys.path.insert(0, str(SKILL / "templates" / "python"))
+TEMPLATE_DIR = ROOT / "template-src" / "python"
+# conftest.py normally puts template-src/python on sys.path; keep this file runnable on its own.
+if str(TEMPLATE_DIR) not in sys.path:
+    sys.path.insert(0, str(TEMPLATE_DIR))
 
 import pytest
 from meta_check import check_shipment, load_meta_snapshot, meta_info
 
-FIXTURES = SKILL / "fixtures" / "meta"
+FIXTURES = ROOT / "tests" / "fixtures" / "meta"
 
 
 @pytest.fixture(scope="module")

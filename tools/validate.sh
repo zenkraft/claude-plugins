@@ -5,6 +5,7 @@
 #   3. claude.ai / Cowork compatibility (skills only: no bin/, hooks, agents, local MCP, user_config...)
 #   4. Claude directory pre-submission rules (name, README, license, file types and sizes)
 #   5. forbidden strings: internal hosts and tools, ticket IDs, key-like secrets
+#   (also: the plugin's Markdown templates match template-src/, see tools/build-templates.py)
 # Usage: tools/validate.sh            (exit 1 on any failure)
 set -uo pipefail
 
@@ -104,6 +105,9 @@ files = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-st
 paths = [pathlib.Path(f) for f in files if f and (root / f).exists()]  # skip uncommitted deletions
 if len(paths) > 512:
     problems.append(f"plugin has {len(paths)} files (at most 512)")
+ALLOWED = {".md", ".txt", ".json", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
+IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
+text_total = 0
 for rel in paths:
     f = root / rel
     if f.name in {".DS_Store", "Thumbs.db", "desktop.ini"}:
@@ -114,14 +118,27 @@ for rel in paths:
     size = f.stat().st_size
     if size > 256 * 1024:
         problems.append(f"{rel} is {size // 1024} KiB (files over 256 KiB are held for review)")
-    if b"\0" in f.read_bytes()[:8192]:
+    data = f.read_bytes()
+    if b"\0" in data[:8192]:
         problems.append(f"binary file {rel} (held for review)")
+    # Non-verified organisations: only Markdown, text, JSON, YAML and images (code ships as fenced Markdown).
+    if f.name not in {"LICENSE", ".gitignore"} and f.suffix.lower() not in ALLOWED:
+        problems.append(f"{rel}: file type not accepted from non-verified organisations")
+    if data.startswith(b"#!"):
+        problems.append(f"{rel} starts with #!")
+    if f.suffix.lower() not in IMAGES:
+        text_total += size
+if text_total > 500 * 1024:
+    problems.append(f"non-image files total {text_total} bytes (at most 500 KiB = 512000)")
 if (root / ".gitmodules").exists():
     problems.append("repo uses git submodules")
 if problems:
     sys.exit("\n".join(f"FAIL: directory rules: {p}" for p in problems))
-print(f"ok:   Claude directory rules ({len(paths)} files, README {words} words)")
+print(f"ok:   Claude directory rules ({len(paths)} files, {text_total} of 512000 bytes, README {words} words)")
 PY
+
+# Templates: the Markdown copies in the plugin match template-src/ ----------------
+python3 "$ROOT/tools/build-templates.py" --check && ok "templates in sync with template-src/" || fail=1
 
 # 5. Forbidden strings (whole repo: it is public) --------------------------------
 cd "$ROOT"
