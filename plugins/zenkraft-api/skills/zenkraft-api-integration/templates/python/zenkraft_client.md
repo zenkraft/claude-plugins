@@ -7,7 +7,7 @@ Generated from `template-src/python/zenkraft_client.py` by `tools/build-template
 """Zenkraft API client template (Python 3.10+, httpx only).
 
     pip install httpx
-    export ZENKRAFT_API_KEY=...      # never hardcode the key
+    export ZENKRAFT_API_KEY=YOUR_API_KEY   # never hardcode the key
     export ZENKRAFT_REGION=us        # or "eu"
     export ZENKRAFT_TEST=true        # default; set "false" only in production
 

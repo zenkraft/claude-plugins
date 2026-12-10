@@ -1,8 +1,8 @@
 """FastAPI adapter for Zenkraft tracking webhooks (example; FastAPI is optional).
 
     pip install fastapi uvicorn httpx
-    export ZENKRAFT_API_KEY=...                  # signs the webhooks
-    export ZENKRAFT_PREVIOUS_API_KEY=...         # optional, only while rotating the key
+    export ZENKRAFT_API_KEY=YOUR_API_KEY   # signs the webhooks
+    export ZENKRAFT_PREVIOUS_API_KEY=YOUR_PREVIOUS_API_KEY   # optional, only while rotating the key
     uvicorn webhook_fastapi:app
 
 All logic lives in zenkraft_client.handle_webhook(); this file only reads the raw body

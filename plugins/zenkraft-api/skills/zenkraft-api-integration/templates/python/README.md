@@ -10,7 +10,7 @@ Save the code block from `zenkraft_client.md` as `zenkraft_client.py` in your pr
 
 ```bash
 pip install httpx
-export ZENKRAFT_API_KEY=...     # required. Never hardcode it
+export ZENKRAFT_API_KEY=YOUR_API_KEY   # required. Never hardcode it
 export ZENKRAFT_REGION=us       # us (default) or eu
 export ZENKRAFT_TEST=true       # default. Accepts true/1 or false/0; anything else is an error
 ```

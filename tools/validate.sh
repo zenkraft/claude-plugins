@@ -119,7 +119,7 @@ for rel in paths:
     if size > 256 * 1024:
         problems.append(f"{rel} is {size // 1024} KiB (files over 256 KiB are held for review)")
     data = f.read_bytes()
-    if b"\0" in data[:8192]:
+    if b"\0" in data[:8192] and f.suffix.lower() not in IMAGES:
         problems.append(f"binary file {rel} (held for review)")
     # Non-verified organisations: only Markdown, text, JSON, YAML and images (code ships as fenced Markdown).
     if f.name not in {"LICENSE", ".gitignore"} and f.suffix.lower() not in ALLOWED:

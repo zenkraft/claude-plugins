@@ -1,7 +1,7 @@
 /**
  * Zenkraft API client template for Node 20+ (built-in fetch and node:crypto, no runtime dependencies).
  *
- *   export ZENKRAFT_API_KEY=...   # never hardcode or log the key
+ *   export ZENKRAFT_API_KEY=YOUR_API_KEY   # never hardcode or log the key
  *   export ZENKRAFT_REGION=us     # or "eu"
  *   export ZENKRAFT_TEST=true     # default; set "false" only for production
  *
