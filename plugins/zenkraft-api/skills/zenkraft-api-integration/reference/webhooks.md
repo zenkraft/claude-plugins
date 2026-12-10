@@ -164,14 +164,15 @@ There's no event ID, so build keys from the payload:
 
 ## Verification snippets
 
+Both take the API key as a parameter: load it from your secret manager at startup and pass it in.
+
 Python (framework-agnostic; returns False instead of raising on odd headers):
 
 ```python
-import base64, hashlib, hmac, os
+import base64, hashlib, hmac
 
-def verify_zenkraft_signature(raw_body: bytes, header_value: str | None) -> bool:
-    key = os.environ["ZENKRAFT_API_KEY"].encode()
-    expected = base64.b64encode(hmac.new(key, raw_body, hashlib.sha256).digest())
+def verify_zenkraft_signature(api_key: str, raw_body: bytes, header_value: str | None) -> bool:
+    expected = base64.b64encode(hmac.new(api_key.encode(), raw_body, hashlib.sha256).digest())
     try:
         given = (header_value or "").encode("ascii")
     except UnicodeEncodeError:
@@ -186,10 +187,11 @@ Express (Node 20+), verification only. The full handler that persists before ack
 import crypto from "node:crypto";
 import express from "express";
 
+declare const apiKey: string; // your Zenkraft API key, loaded from your secret manager
 const app = express();
 // Register this route BEFORE any app.use(express.json()).
 app.post("/zenkraft/webhooks", express.raw({ type: "*/*", limit: "1mb" }), async (req, res) => {
-  const expected = crypto.createHmac("sha256", process.env.ZENKRAFT_API_KEY!).update(req.body).digest();
+  const expected = crypto.createHmac("sha256", apiKey).update(req.body).digest();
   const given = Buffer.from(req.get("X-Zenkraft-Hmac-SHA256") ?? "", "base64");
   if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return res.sendStatus(401);
   try {
