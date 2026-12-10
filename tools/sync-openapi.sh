@@ -74,6 +74,7 @@ def scrub(node, key=None):
         return [scrub(v, key) for v in node]
     elif isinstance(node, str):
         node = NON_PUBLIC_HOST.sub("https://example.com", node)
+        node = node.replace("your-domain.com", "example.com")  # RFC 2606 example host
         node = re.sub(r"\binternal (\w+ ID)\b", r"Zenkraft \1", node)
     return node
 

@@ -3258,7 +3258,7 @@ components:
             example: shipment.delivered
         callback:
           type: string
-          example: https://your-domain.com/zenkraft/webhooks
+          example: https://example.com/zenkraft/webhooks
           description: URL of the receiving endpoint
         headers:
           description: Headers that will be sent to the webhook callback.

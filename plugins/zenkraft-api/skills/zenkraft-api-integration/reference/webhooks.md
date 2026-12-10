@@ -27,7 +27,7 @@ Zenkraft watches your shipments' tracking and POSTs updates to your callback URL
 ```json
 POST /webhook
 {"webhook": {
-  "callback": "https://your-domain.com/zenkraft/webhooks",
+  "callback": "https://example.com/zenkraft/webhooks",
   "name": "prod tracking",
   "events": ["shipment.delivered", "shipment.exception"],
   "headers": [{"name": "X-My-Token", "value": "<secret from your config>"}],
