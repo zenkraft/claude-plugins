@@ -13,6 +13,7 @@ Claude plugin directory compliance: the plugin now holds only Markdown, JSON, YA
   The sources live in `template-src/` (outside the plugin); `tools/build-templates.py` generates the Markdown.
 - Meta snapshots moved from the skill's `fixtures/meta/` to `tests/fixtures/meta/` (tests only).
 - Plugin icon (`.claude-plugin/icon.png`, the Zenkraft mark, 1024 px).
+- Directory listing links in `plugin.json`: documentation, support, privacy policy and terms of service; homepage is now zenkraft.com.
 - `webhooks.md` verification snippets take the API key as a parameter instead of reading the environment.
 - Documentation uses `YOUR_API_KEY` as the placeholder in `export ZENKRAFT_API_KEY=...` examples, and the reserved `example.com` as the example webhook host (was `your-domain.com`; `tools/sync-openapi.sh` now rewrites it too).
 - `tools/validate.sh` checks the directory's allowed file types, the 500 KiB total and that the templates are

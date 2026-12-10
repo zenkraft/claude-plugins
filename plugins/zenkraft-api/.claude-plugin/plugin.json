@@ -7,7 +7,11 @@
     "email": "support@zenkraft.com",
     "url": "https://zenkraft.com"
   },
-  "homepage": "https://zenkraft.com/docs/api",
+  "homepage": "https://zenkraft.com",
+  "documentationUrl": "https://zenkraft.com/docs/api",
+  "supportUrl": "https://zenkraft.com/contact",
+  "privacyPolicyUrl": "https://zenkraft.com/privacy",
+  "termsOfServiceUrl": "https://www.bringg.com/terms-of-service",
   "repository": "https://github.com/zenkraft/claude-plugins",
   "license": "MIT",
   "keywords": ["zenkraft", "shipping", "multi-carrier", "shipping-labels", "rating", "tracking", "webhooks", "returns", "pickups", "manifests"]

@@ -17,8 +17,22 @@ ok() { echo "ok:   $*"; }
 
 # 1. Claude Code validation -------------------------------------------------
 if command -v claude >/dev/null 2>&1; then
-  claude plugin validate --strict "$PLUGIN" >/dev/null && ok "plugin validate --strict" || err "claude plugin validate --strict $PLUGIN"
-  claude plugin validate --strict "$ROOT" >/dev/null && ok "marketplace validate --strict" || err "claude plugin validate --strict (marketplace)"
+  # Directory listing fields (shown on the plugin's listing page) that this CLI may not know yet:
+  # accept "Unknown field" warnings for them only; any other warning still fails.
+  LISTING_FIELDS='documentationUrl|supportUrl|privacyPolicyUrl|termsOfServiceUrl'
+  strict_validate() {  # $1 path, $2 label
+    local out other
+    if out=$(claude plugin validate --strict "$1" 2>&1); then
+      ok "$2 validate --strict"
+    elif other=$(printf '%s\n' "$out" | grep '❯' | grep -vE "❯ (.*→ )?($LISTING_FIELDS): Unknown field"); [ -z "$other" ] \
+         && claude plugin validate "$1" >/dev/null 2>&1; then
+      ok "$2 validate --strict (only unknown directory listing fields)"
+    else
+      err "claude plugin validate --strict $1"; printf '%s\n' "$out" >&2
+    fi
+  }
+  strict_validate "$PLUGIN" plugin
+  strict_validate "$ROOT" marketplace
 else
   err "claude CLI not found: install Claude Code to run 'claude plugin validate'"
 fi
