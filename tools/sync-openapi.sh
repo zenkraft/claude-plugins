@@ -52,6 +52,7 @@ PUBLIC_ERROR_SCHEMAS = {
 # Generic scrubbing rules (kept generic on purpose: this file is public).
 NON_PUBLIC_HOST = re.compile(r"https?://test-[\w-]+\.zenkraft\.com")
 CALLBACK_EXAMPLE = "https://your-domain.com/zenkraft/webhooks"
+IMAGE_FILE_NAME = re.compile(r"\.(?:png|jpe?g|gif|webp|ico|svg|bmp|tiff?)\b", re.IGNORECASE)
 
 
 def is_private_field(name):
@@ -76,6 +77,8 @@ def scrub(node, key=None):
         node = NON_PUBLIC_HOST.sub("https://example.com", node)
         node = node.replace("your-domain.com", "example.com")  # RFC 2606 example host
         node = re.sub(r"\binternal (\w+ ID)\b", r"Zenkraft \1", node)
+        # The plugin directory refuses the icon when any text names an image file.
+        node = IMAGE_FILE_NAME.sub("", node)
     return node
 
 

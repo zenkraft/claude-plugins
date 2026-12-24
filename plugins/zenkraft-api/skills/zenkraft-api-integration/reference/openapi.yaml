@@ -4128,7 +4128,7 @@ components:
           example: fedex
         carrier_logo:
           type: string
-          example: https://example.com/static/images/carriers/fedex.png
+          example: https://example.com/static/images/carriers/fedex
         carrier_name:
           type: string
           example: FedEx

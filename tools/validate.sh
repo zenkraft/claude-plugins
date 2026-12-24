@@ -142,6 +142,9 @@ for rel in paths:
         problems.append(f"{rel} starts with #!")
     if f.suffix.lower() not in IMAGES:
         text_total += size
+        # New plugins: the icon is refused when any text names an image file or points to it.
+        for m in re.finditer(rb"[\w./-]+\.(?:png|jpe?g|gif|webp|ico|svg|bmp|tiff?|woff2?|ttf|otf|eot)\b", data, re.I):
+            problems.append(f"{rel} names an image or font file: {m.group().decode(errors='replace')}")
 if text_total > 500 * 1024:
     problems.append(f"non-image files total {text_total} bytes (at most 500 KiB = 512000)")
 if (root / ".gitmodules").exists():
