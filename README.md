@@ -89,6 +89,7 @@ tools/openapi-check.py     # structural check of the spec and a diff against the
 tools/compact-openapi.py   # shrink the spec for the directory's text limit (sync-openapi.sh runs it)
 tools/validate.sh          # strict plugin validation, skill checks, directory rules, forbidden-string scan
 tools/check-release.sh     # version bump, matching versions, dated CHANGELOG entry (vs origin/main)
+tools/release-notes.sh     # print the CHANGELOG entry for a version (used as the GitHub release notes)
 tools/build-skill-zip.sh   # build dist/zenkraft-api-integration.zip
 tools/run-evals.sh         # trigger + answer-quality evals (tools/evals), no network/code tools; costs model usage
 python -m pytest -q tests/python                       # Python template tests (pip install -r tests/python/requirements-dev.txt)

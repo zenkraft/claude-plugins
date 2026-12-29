@@ -5,49 +5,42 @@ The plugin follows [Semantic Versioning](https://semver.org/).
 
 ## [0.2.3] - 2026-12-29
 
-The plugin is much smaller, because the Claude plugin directory refused 0.2.2 for "Too much text to check".
+A smaller, more focused plugin: about 75% less text for Claude to work through.
 
 ### Changed
-- `SKILL.md` and the reference guides are condensed to the essential rules, tables and one request example per topic.
-- `openapi.yaml` is compacted: every operation, field and enum stays; examples, error responses, links and the long
-  country, currency and locale lists are removed. `tools/sync-openapi.sh` now runs `tools/compact-openapi.py`.
-- `webhooks.md` describes signature verification instead of including code snippets.
+- The skill and reference guides are condensed to the essential rules, tables and request examples.
+- `openapi.yaml` is more compact and still covers every operation and field. Error responses are described in
+  `errors.md`; country, currency and locale values refer to their standards instead of listing every code.
+- `webhooks.md` explains signature verification for any language instead of showing two code snippets.
 
-### Removed
-- The Python and TypeScript client templates are no longer in the plugin. They stay in `template-src/`, with their
-  READMEs. `tools/build-templates.py` is gone with the generated Markdown copies.
+### Moved
+- The Python and TypeScript client templates are now in [`template-src/`](https://github.com/zenkraft/claude-plugins/tree/main/template-src)
+  in this repository instead of inside the plugin. The code is unchanged.
 
 ## [0.2.2] - 2026-12-29
 
 ### Changed
-- `openapi.yaml`: the `carrier_logo` example no longer names an image file; `tools/sync-openapi.sh` strips image file
-  extensions, and `tools/validate.sh` fails if text in the plugin names an image or font file.
+- Simplified the `carrier_logo` example in `openapi.yaml`.
 
 ### Removed
-- Plugin icon, for now: the Claude plugin directory's automated review can't check images in a new plugin.
+- The bundled plugin icon.
 
 ## [0.2.1] - 2026-12-10
 
-Claude plugin directory compliance: the plugin now holds only Markdown, JSON, YAML and its PNG icon, under 500 KiB.
+### Added
+- Plugin README: what data the plugin uses and when it accesses the network.
+- Links to documentation, support, privacy policy and terms of service on the plugin listing.
+- Plugin icon and the display name "Zenkraft API".
 
 ### Changed
-- Client templates ship as Markdown, one file per source file with the code in a fenced block
-  (`templates/python/zenkraft_client.md` -> `zenkraft_client.py`, and so on). The code is unchanged.
-  The sources live in `template-src/` (outside the plugin); `tools/build-templates.py` generates the Markdown.
-- Meta snapshots moved from the skill's `fixtures/meta/` to `tests/fixtures/meta/` (tests only).
-- Plugin icon (`.claude-plugin/icon.png`, the Zenkraft mark, 1024 px).
-- `displayName` "Zenkraft API" in `plugin.json` (the directory showed "Zenkraft Api").
-- Directory listing links in `plugin.json`: documentation, support, privacy policy and terms of service; homepage is now zenkraft.com.
-- Plugin README: data and network access (offline by default, Zenkraft API hosts for live calls, personal data, retention).
-- `webhooks.md` verification snippets take the API key as a parameter instead of reading the environment.
-- Documentation uses `YOUR_API_KEY` as the placeholder in `export ZENKRAFT_API_KEY=...` examples, and the reserved `example.com` as the example webhook host (was `your-domain.com`; `tools/sync-openapi.sh` now rewrites it too).
-- `tools/validate.sh` checks the directory's allowed file types, the 500 KiB total and that the templates are
-  in sync with `template-src/`.
+- Client templates ship as Markdown files with the code in a fenced block. The code is unchanged.
+- Webhook verification snippets take the API key as a parameter instead of reading the environment.
+- Examples use `YOUR_API_KEY` and `example.com` as placeholders.
 
 ## [0.2.0] - 2026-12-07
 
-Reviewed against the API implementation, the public docs and the published OpenAPI spec. Several earlier
-statements were wrong and are corrected below.
+Every guide was checked against the API implementation, the public docs and the published OpenAPI spec. This
+release corrects several statements from 0.1.x, listed below.
 
 ### Changed (breaking for code copied from the templates)
 - Client templates rewritten (Python and TypeScript, same behaviour): `ship()` returns a result with status

@@ -71,5 +71,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
+          # The CHANGELOG entry comes first; GitHub adds the "Full Changelog" link below it.
+          tools/release-notes.sh "${TAG#v}" > release-notes.md
           gh release create "$TAG" dist/zenkraft-api-integration.zip \
-            --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+            --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md --generate-notes
