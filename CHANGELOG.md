@@ -3,6 +3,15 @@
 All notable changes to this repository are documented here.
 The plugin follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.2] - 2026-12-29
+
+### Changed
+- `openapi.yaml`: the `carrier_logo` example no longer names an image file; `tools/sync-openapi.sh` strips image file
+  extensions, and `tools/validate.sh` fails if text in the plugin names an image or font file.
+
+### Removed
+- Plugin icon, for now: the Claude plugin directory's automated review can't check images in a new plugin.
+
 ## [0.2.1] - 2026-12-10
 
 Claude plugin directory compliance: the plugin now holds only Markdown, JSON, YAML and its PNG icon, under 500 KiB.
