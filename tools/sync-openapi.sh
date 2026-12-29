@@ -242,6 +242,9 @@ print(f"wrote {dest}: {len(spec['paths'])} public paths ({skipped} left out), "
       f"{len(reachable)} schemas ({len(removed)} unreferenced removed)")
 PY
 
+# Cut the text size for the Claude plugin directory (also lists error codes missing from errors.md).
+python3 "$ROOT/tools/compact-openapi.py" "$DEST"
+
 # Structural checks on the result, and a change summary for review.
 if [ -s "$OLD" ]; then
   python3 "$ROOT/tools/openapi-check.py" "$DEST" "$OLD"

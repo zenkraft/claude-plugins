@@ -1,10 +1,10 @@
 # TypeScript template
 
 `zenkraftClient.ts` is a single-file Zenkraft client: Node 20+, built-in `fetch` and `node:crypto`, no runtime
-dependencies. `webhookExpress.ts` is an optional Express adapter for webhooks. Save the code block from each `.md` file in this folder (`zenkraftClient.md`, `webhookExpress.md`) as the `.ts` file named in its heading, then adapt.
+dependencies. `webhookExpress.ts` is an optional Express adapter for webhooks. Copy the files into your project, then adapt.
 
 They are **illustrative templates**, tested offline against mocked responses. Before production, review them against
-`reference/production-checklist.md`, wire in your own logging, storage and job queue, and run your own tests.
+the skill's `reference/production-checklist.md`, wire in your own logging, storage and job queue, and run your own tests.
 
 ## Install and configure
 

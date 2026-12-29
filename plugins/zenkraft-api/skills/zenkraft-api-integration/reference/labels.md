@@ -1,77 +1,33 @@
 # Labels and shipping documents
 
-## Contents
-- Where labels and documents are
-- Formats and sizes
-- Base64 vs URL
-- Multi-package and combined labels
-- Storing and printing
-- Downloading label URLs safely
-- Recovering labels later
+Labels arrive in the `/ship` response, one per package, in `shipment.packages[i].label`. Customs and other documents
+are in `shipment.shipping_documents[]` (`description`, `document_type`, `document`). Returns-flow labels are in the
+return's `shipment.label`. Proof of delivery arrives later in tracking checkpoints (`pod`).
 
-## Where labels and documents are
+## Formats
 
-In the `/ship` response:
+- `label_type` and `label_size` must match an entry in the carrier's `label_types` meta exactly. Names and case differ
+  between carriers (`4X6` or `4x6`, `ZPL` or `ZPLII`). Common types: PDF, PNG, GIF, JPG, ZPL, EPL.
+- For thermal printers ask for ZPL or EPL instead of converting a PDF. That is raw printer text: send it to the
+  printer unchanged.
+- `"combined_labels": true` asks for one merged file where the carrier supports it. Check that merging happened.
 
-- `shipment.packages[i].label`: one label per package, plus `tracking_number` per package. The master tracking
-  number is `shipment.tracking_number`.
-- `shipment.shipping_documents[]`: customs and other documents (`description`, `document_type`, `document`).
-- Return labels from the returns flow are on the return's `shipment.label`.
-- Proof-of-delivery images arrive later as URLs in tracking checkpoints (`pod`), when the carrier provides them.
+## URL or base64
 
-## Formats and sizes
+- By default `label` and `document` are URLs on the API host. With `"include_base64_label": true` they are base64.
+- Label URLs need **no authentication**: anyone with the link sees names and addresses. Treat them as secrets, never
+  log or share them, and keep them out of client-side code.
+- Files are kept for a limited time. Store them right after `/ship`, with access control and a retention limit.
+- Decode base64 strictly and reject empty content. Build file names from your own IDs, never from response text, and
+  never overwrite an existing label.
 
-- `label_type` (format) and `label_size` must be one of the carrier's `label_types` meta entries. Copy them
-  exactly; case and naming differ between carriers (`4X6` vs `4x6`, `ZPL` vs `ZPLII`).
-- Common formats: `PDF`, `PNG`, `GIF`, `JPG`, `ZPL`/`ZPLII`, `EPL`/`EPL2`. Others exist for some carriers; only use
-  what the carrier lists.
-- Ask for the format you print: `ZPL` or `EPL` for thermal printers, rather than converting a PDF yourself. If you
-  need another size or orientation, check `label_types` first.
-- ZPL/EPL are printer command text: send them to the printer raw, don't render them as images.
+## Downloading label URLs
 
-## Base64 vs URL
+Download server-side, only over https and only from the Zenkraft API host you called. Don't follow redirects or send
+the `zkkey` header. Set a timeout (30 s) and a size limit (10 MiB).
 
-| Request | `label` and `document` contain |
-|---|---|
-| default | a URL to the stored file on the API host (`.../label/<file>`) |
-| `"include_base64_label": true` | base64 file content |
+## Lost labels
 
-- Label URLs work **without authentication**: anyone with the link can download the label (names, addresses).
-  Treat them like secrets: don't log them, put them in client-side code, or share them in tickets.
-- Stored labels and documents are kept for a limited time only. Download and store them right after `/ship`.
-- With base64, decode strictly (reject invalid base64), check it isn't empty, and write the bytes with the file
-  extension for the `label_type`.
-
-## Multi-package and combined labels
-
-- A multi-package shipment returns one label per package. Print all of them.
-- `"combined_labels": true` asks for one merged file where the carrier supports it. Check the response: don't
-  assume merging happened.
-
-## Storing and printing
-
-- Store labels where you store other personal data, with access control and a retention limit (e.g. delete after
-  delivery plus your claims window). Don't keep them forever by default.
-- File names: build them from your own IDs (e.g. `<shipment_id>-<package_index>.pdf`), never from response text;
-  write with exclusive-create so a bug can't overwrite another label.
-- The templates' `save_label` / `saveLabel` implement these checks.
-
-## Downloading label URLs safely
-
-When you use URLs (the default), download them server-side:
-
-- Only `https`, and only the Zenkraft API host you called (`api.zenkraft.com` or `api.eu.zenkraft.com`). Reject
-  anything else instead of fetching arbitrary URLs from a response (SSRF).
-- Don't follow redirects. Don't send your `zkkey` header; label URLs don't need it.
-- Set a timeout (e.g. 30 s) and a size limit (e.g. 10 MiB), and treat the content as untrusted data.
-- The templates' `download_label` / `downloadLabel` implement this.
-
-## Recovering labels later
-
-- There's no general "get label again" endpoint. `GET /ship/{id}` returns labels for only a few carrier
-  integrations; `GET /shipments` never does.
-- If you lost the `/ship` response (timeout), the shipment may exist without you having its label
-  (`retries.md`, recovered shipments). Options: the carrier's own reprint tools, or Zenkraft support with the
-  shipment id and request ID.
-- Cancelling and re-shipping to get a new label is a deliberate decision (cancellation can fail or cost money),
-  never an automatic fallback.
+There is no general way to get a label again: `GET /shipments` never returns labels and `GET /ship/{id}` does for only
+a few carriers. Use the carrier's reprint tools or ask Zenkraft support with the shipment id and request ID. Cancelling
+and shipping again is a deliberate decision, never an automatic fallback.

@@ -13,7 +13,7 @@ With it, Claude can:
 - explain Zenkraft error codes and fix failing requests
 - handle timeouts and retries safely, including **duplicate-safe** label creation
 - set up and verify tracking webhooks
-- start from production-shaped client templates in Python and TypeScript
+- write API clients in any language, following the same safety rules
 
 It works in Claude Code, in claude.ai chat and in Cowork. It doesn't need network access or code execution:
 its value is the knowledge it gives Claude and the code Claude writes for you.
@@ -57,6 +57,12 @@ Example prompts:
 - "My /ship request timed out. Is it safe to retry?"
 - "What do I need to send for an international FedEx shipment with customs through Zenkraft?"
 
+## Client templates
+
+Tested single-file clients are in [`template-src/python`](template-src/python) and
+[`template-src/typescript`](template-src/typescript). They aren't part of the plugin, to keep it small. Copy the files
+into your project, or give them to Claude to adapt.
+
 ## Support
 
 - Zenkraft API questions: support@zenkraft.com
@@ -68,8 +74,8 @@ Example prompts:
 ```
 .claude-plugin/marketplace.json     marketplace "zenkraft"
 plugins/zenkraft-api/               the plugin (skills only)
-  skills/zenkraft-api-integration/  SKILL.md, reference/, templates/ (generated Markdown)
-template-src/python, /typescript    client template sources (not part of the plugin)
+  skills/zenkraft-api-integration/  SKILL.md and reference/
+template-src/python, /typescript    client templates to copy into a project (not part of the plugin)
 tests/python, tests/typescript      offline tests for the client templates (not part of the plugin)
 tests/fixtures/meta                 dated carrier meta snapshots used by the tests
 tools/                              maintenance scripts (not part of the plugin)
@@ -80,7 +86,7 @@ Maintainers:
 ```
 tools/sync-openapi.sh      # refresh reference/openapi.yaml from the Zenkraft API spec, then summarise changes
 tools/openapi-check.py     # structural check of the spec and a diff against the previous one
-tools/build-templates.py   # regenerate the plugin's Markdown templates after editing template-src/
+tools/compact-openapi.py   # shrink the spec for the directory's text limit (sync-openapi.sh runs it)
 tools/validate.sh          # strict plugin validation, skill checks, directory rules, forbidden-string scan
 tools/check-release.sh     # version bump, matching versions, dated CHANGELOG entry (vs origin/main)
 tools/build-skill-zip.sh   # build dist/zenkraft-api-integration.zip

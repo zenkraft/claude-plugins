@@ -3,6 +3,20 @@
 All notable changes to this repository are documented here.
 The plugin follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.3] - 2026-12-29
+
+The plugin is much smaller, because the Claude plugin directory refused 0.2.2 for "Too much text to check".
+
+### Changed
+- `SKILL.md` and the reference guides are condensed to the essential rules, tables and one request example per topic.
+- `openapi.yaml` is compacted: every operation, field and enum stays; examples, error responses, links and the long
+  country, currency and locale lists are removed. `tools/sync-openapi.sh` now runs `tools/compact-openapi.py`.
+- `webhooks.md` describes signature verification instead of including code snippets.
+
+### Removed
+- The Python and TypeScript client templates are no longer in the plugin. They stay in `template-src/`, with their
+  READMEs. `tools/build-templates.py` is gone with the generated Markdown copies.
+
 ## [0.2.2] - 2026-12-29
 
 ### Changed

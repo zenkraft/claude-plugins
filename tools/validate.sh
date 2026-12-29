@@ -5,7 +5,6 @@
 #   3. claude.ai / Cowork compatibility (skills only: no bin/, hooks, agents, local MCP, user_config...)
 #   4. Claude directory pre-submission rules (name, README, license, file types and sizes)
 #   5. forbidden strings: internal hosts and tools, ticket IDs, key-like secrets
-#   (also: the plugin's Markdown templates match template-src/, see tools/build-templates.py)
 # Usage: tools/validate.sh            (exit 1 on any failure)
 set -uo pipefail
 
@@ -153,9 +152,6 @@ if problems:
     sys.exit("\n".join(f"FAIL: directory rules: {p}" for p in problems))
 print(f"ok:   Claude directory rules ({len(paths)} files, {text_total} of 512000 bytes, README {words} words)")
 PY
-
-# Templates: the Markdown copies in the plugin match template-src/ ----------------
-python3 "$ROOT/tools/build-templates.py" --check && ok "templates in sync with template-src/" || fail=1
 
 # 5. Forbidden strings (whole repo: it is public) --------------------------------
 cd "$ROOT"
